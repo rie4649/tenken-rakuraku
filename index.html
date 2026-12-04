@@ -41,7 +41,7 @@ background:#ddd;font-weight:bold;cursor:pointer;font-size:14px;
 </div>
 
 <header>
-<h1>🚚 点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 11/25-1</span></h1>
+<h1>🚚 点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/4-1</span></h1>
 <p>2026年7月 点検表</p>
 </header>
 <main>
@@ -240,17 +240,38 @@ resetActivity();
 
 // 版 11/25-1: 掲示板と電話依頼は「1回だけ読み込んで、表示を切り替えるだけ」にする
 // (前は10秒ごとに読み込み直していて、そのたびに Firestore を全部読み直し、1日の無料枠を使い切っていた)
-// 中身は各アプリの見張り(onSnapshot)で自動で新しくなる。6時間たったら1回だけ読み込み直す(アプリの新しい版を使うため)
-const SCREEN_RELOAD_MS = 6 * 60 * 60 * 1000;
-let screensLoadedAt = 0;
+// 中身は各アプリの見張り(onSnapshot)で自動で新しくなる。
+// 版 12/4-1: 「6時間ごとに読み込み直す」をやめた(読み込み直すたびに、電話依頼などを全部読み直していたので)。
+// かわりに30分ごとに、アプリのファイル(HTML)だけを見て、新しい版が上がっていたときだけ読み込み直す(Firestoreは読まない)
+const VER_CHECK_MS = 30 * 60 * 1000;
+const screenSig = {};
+function sigOf(url){
+return fetch(url, { cache:"no-store" }).then(function(r){ return r.ok ? r.text() : ""; }).then(function(t){
+if(!t) return "";
+let h = 0; for(let i = 0; i < t.length; i++){ h = (h * 31 + t.charCodeAt(i)) | 0; }
+return t.length + ":" + h;
+}).catch(function(){ return ""; });
+}
 function ensureScreens(){
-const old = !screensLoadedAt || Date.now() - screensLoadedAt > SCREEN_RELOAD_MS;
 SCREENS.forEach(function(url, i){
 const f = document.getElementById("screensaverFrame" + i);
-if(old || !f.getAttribute("src")) f.src = url;
-});
-if(old) screensLoadedAt = Date.now();
+if(!f.getAttribute("src")){
+f.src = url;
+sigOf(url).then(function(s){ if(s) screenSig[url] = s; });
 }
+});
+}
+setInterval(function(){
+SCREENS.forEach(function(url, i){
+const f = document.getElementById("screensaverFrame" + i);
+if(!f.getAttribute("src")) return;
+sigOf(url).then(function(s){
+if(!s) return;
+if(screenSig[url] && screenSig[url] !== s){ f.src = url; }   // 新しい版が上がった → この画面だけ読み込み直す
+screenSig[url] = s;
+});
+});
+}, VER_CHECK_MS);
 function showSlide(){
 SCREENS.forEach(function(url, i){
 document.getElementById("screensaverFrame" + i).style.visibility = (i === slideIndex) ? "visible" : "hidden";
