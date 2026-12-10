@@ -59,7 +59,7 @@ body.routeOpen{padding-bottom:180px}
 </head>
 <body>
 <header>
-<h1>🏢 取引先</h1>
+<h1>🏢 取引先<span style="font-size:11px;font-weight:normal;opacity:.7;margin-left:8px;">版 12/10-1</span></h1>
 <p>登録・修正は「共通マスタ管理」アプリから</p>
 </header>
 <button class="backBtn" onclick="location.href='index.html'">← 戻る</button>
@@ -94,6 +94,8 @@ body.routeOpen{padding-bottom:180px}
 <div class="kanaIdx" id="ctSheetTabs"></div></div>
 <div class="kanaIdx" id="ctKanaIdx"></div>
 <input type="text" id="ctSearchBox" class="clSearch" placeholder="🔍 会社名・品目で検索（例：廃プラ）" oninput="drawContracts()">
+<div style="font-size:12px;color:#1d4ed8;font-weight:bold;">💻📄 マニフェスト</div>
+<div class="kanaIdx" id="ctMfTabs"></div>
 <div class="count" id="ctCount"></div>
 <div id="ctList"><div class="loading">読み込み中...</div></div>
 </div>
@@ -101,6 +103,7 @@ body.routeOpen{padding-bottom:180px}
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore-compat.js"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script src="manifest-kubun.js?v=12-10-1"></script>
 <script>
 const sekineConfig={
 apiKey:"AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",
@@ -175,7 +178,7 @@ let btns="";
 if(c.tel)btns+="<a class='clBtn clTel' href='tel:"+escapeText(c.tel)+"'>📞 "+escapeText(c.tel)+"</a>";
 if(c.address)btns+="<a class='clBtn clMap' href='https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(c.address)+"' target='_blank' rel='noopener'>🗺 地図を開く</a>";
 if(c.address)btns+="<a class='clBtn clRoute' href='https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(ROUTE_HOME_ADDRESS)+"&destination="+encodeURIComponent(c.address)+"&travelmode=driving' target='_blank' rel='noopener'>🚚 会社からルート</a>";
-item.innerHTML="<div class='clName'>"+escapeText(c.name||"")+"</div>"+
+item.innerHTML="<div class='clName'>"+escapeText(c.name||"")+" "+mfHtml([c.name],false)+"</div>"+
 (c.yomi?"<div class='clYomi'>"+escapeText(c.yomi)+"</div>":"")+
 (c.address?"<div class='clAddr'>📍 "+escapeText(c.address)+"</div>":"")+
 (c.memo?"<div class='clMemo'>📝 "+escapeText(c.memo)+"</div>":"")+
@@ -184,6 +187,11 @@ box.appendChild(item);
 });
 }
 let contractsData=null;
+/* 電子・紙マニフェストの区分(manifest-kubun.js)。マスタ管理で入れたものを見るだけ。読み取りは1件 */
+let mfData=null,mfFilter=null;
+window.setMf=function(v){mfFilter=v;drawContracts();};
+function loadMf(){return MfKubun.load(fsdb).then(function(d){mfData=d;drawClients();if(contractsData!==null)drawContracts();}).catch(function(e){console.error(e);});}
+function mfHtml(names,big){if(!mfData||!mfData.items||!mfData.items.length)return "";const i=MfKubun.info(names,mfData);return i.s?MfKubun.badge(i,big):"";}
 let companyYomi={};
 let dispFilter="";
 let dispVals=[];
@@ -334,7 +342,11 @@ if(!groupsMap[key])groupsMap[key]={names:[],items:[]};
 if(groupsMap[key].names.indexOf(c.company)<0)groupsMap[key].names.push(c.company);
 groupsMap[key].items.push(c);
 });
-const groups=Object.keys(groupsMap).map(function(k){return groupsMap[k];});
+let groups=Object.keys(groupsMap).map(function(k){return groupsMap[k];});
+const mfN={"電子":0,"両方":0,"紙":0,"":0};groups.forEach(function(g){g.mf=MfKubun.info(g.names,mfData);mfN[g.mf.s]++;});
+document.getElementById("ctMfTabs").innerHTML=[[null,"すべて"],["電子","💻 電子 "+mfN["電子"]],["両方","💻📄 両方 "+mfN["両方"]],["紙","📄 紙 "+mfN["紙"]],["","記録なし "+mfN[""]]].map(function(x){
+return '<button class="kanaBtn'+(mfFilter===x[0]?" active":"")+'" onclick="setMf('+(x[0]===null?"null":"'"+x[0]+"'")+')">'+x[1]+'</button>';}).join("");
+if(mfFilter!==null)groups=groups.filter(function(g){return g.mf.s===mfFilter;});
 groups.sort(function(a,b){return yomiOf(a.names[0]).localeCompare(yomiOf(b.names[0]),"ja");});
 let filterLabel="";
 if(dispFilter&&dispFilter.indexOf("d:")===0){
@@ -368,10 +380,10 @@ return "<div class='ctRow'>"+
 }).join("");
 const detailId="ctd"+idx;
 const dspList=Array.from(new Set(g.items.map(function(c){return dispOf(c)||"不明";}))).join("・");
-item.innerHTML="<div class='ctComp' onclick=\"toggleCt('"+detailId+"')\" style='cursor:pointer;'>"+escapeText(name)+
+item.innerHTML="<div class='ctComp' onclick=\"toggleCt('"+detailId+"')\" style='cursor:pointer;'>"+escapeText(name)+" "+(g.mf.s?MfKubun.badge(g.mf,true):"")+
 "<span style='color:#94a3b8;font-size:12px;font-weight:normal;'>　"+g.items.length+"件 ▼</span>"+
 "<div style='font-size:12px;font-weight:normal;color:#00695c;'>→ "+escapeText(dspList)+"</div></div>"+
-"<div id='"+detailId+"' style='display:"+(q?"block":"none")+";'>"+rows+"</div>";
+"<div id='"+detailId+"' style='display:"+(q?"block":"none")+";'>"+(MfKubun.detail(g.mf)?"<div style='font-size:14px;line-height:1.8;background:#f8fafc;border-radius:8px;padding:8px;margin-top:8px;'>"+MfKubun.detail(g.mf)+"</div>":"")+rows+"</div>";
 box.appendChild(item);
 });
 }
@@ -460,6 +472,8 @@ document.getElementById("clList").innerHTML='<div class="loading">読み込み�
 document.addEventListener("DOMContentLoaded",function(){
 drawKanaIdx();
 loadClientsData();
+loadMf();
+if(location.hash==="#contracts")switchView("contracts");
 });
 document.addEventListener("visibilitychange",function(){
 if(document.visibilityState==="visible"){
