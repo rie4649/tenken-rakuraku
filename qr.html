@@ -41,7 +41,7 @@ select{width:100%;padding:18px;font-size:24px;border-radius:14px;border:2px soli
 
 <body>
 <header>
-<h1>🚛 点検ラクラク</h1>
+<h1>🚛 点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/11-17</span></h1>
 <p>車両専用 点検ページ</p>
 </header>
 
@@ -87,6 +87,25 @@ select{width:100%;padding:18px;font-size:24px;border-radius:14px;border:2px soli
     <select id="staffSelect"></select>
     <button class="confirmBtn" onclick="confirmStaff()">確認する</button>
     <button class="cancelBtn" onclick="closeStaffModal()">キャンセル</button>
+  </div>
+</div>
+
+<!-- 版 12/11-11：手順書が新しくなったとき「確認しました」を押してもらう(ISO管理の isoAcks) -->
+<div id="ackModal" class="modal">
+  <div class="modalBox" style="max-height:88vh;overflow:auto;">
+    <h2>📢 新しくなったきまり</h2>
+    <p id="ackLead" style="font-size:17px;">中身を見て「確認しました」を押してください</p>
+    <div id="ackList"></div>
+    <button class="cancelBtn" id="ackLater" onclick="ackGoOn()">あとで（点検へ進む）</button>
+  </div>
+</div>
+
+<!-- 版 12/11-17：現場のひとこと問題(1人に週1回・ISO管理の isoSettings/quiz) -->
+<div id="quizModal" class="modal">
+  <div class="modalBox" style="max-height:88vh;overflow:auto;">
+    <h2>💡 今週のひとこと問題</h2>
+    <div id="quizBody"></div>
+    <button class="cancelBtn" id="quizGo" onclick="quizGoOn(true)">とばす（点検へ進む）</button>
   </div>
 </div>
 
@@ -354,10 +373,115 @@ function closeStaffModal(){
  document.getElementById("staffModal").style.display="none";
 }
 
+/* 版 12/11-11：担当者を選んだら、まだ確認していない「新しくなったきまり」があるか見る(1日1回だけ読む・失敗したらそのまま点検へ) */
+let ackReqs=null, ackStaffNow="", ackNext=null;
+function loadAckReqs(){
+ if(ackReqs)return Promise.resolve(ackReqs);
+ return fsdb.collection("isoAcks").where("open","==",true).get().then(function(snap){
+  ackReqs=snap.docs.map(function(d){const o=d.data();o.id=d.id;return o;});
+  return ackReqs;
+ });
+}
+function checkAcks(staff,next){
+ loadAckReqs().then(function(list){
+  const yet=list.filter(function(a){return !(a.acks&&a.acks[staff]);});
+  if(!yet.length){next();return;}
+  ackStaffNow=staff; ackNext=next; drawAcks();
+  document.getElementById("ackModal").style.display="flex";
+ }).catch(function(){next();});
+}
+function drawAcks(){
+ const yet=ackReqs.filter(function(a){return !(a.acks&&a.acks[ackStaffNow]);});
+ const box=document.getElementById("ackList");
+ if(!yet.length){
+  box.innerHTML="<div style='font-size:20px;font-weight:bold;color:#15803d;padding:16px 0;text-align:center;'>✅ ありがとうございます！<br>記録しました</div>";
+  document.getElementById("ackLater").textContent="点検へ進む";
+  return;
+ }
+ document.getElementById("ackLead").textContent=ackStaffNow+" さん、中身を見て「確認しました」を押してください";
+ box.innerHTML=yet.map(function(a){
+  return "<div style='border:2px solid #f59e0b;border-radius:12px;padding:12px;margin:10px 0;background:#fffbeb;text-align:left;'>"+
+   "<div style='font-size:14px;color:#92400e;font-weight:bold;'>"+escapeText(a.no)+"　"+escapeText(a.version||"")+"</div>"+
+   "<div style='font-size:18px;font-weight:bold;margin:4px 0 10px;'>"+escapeText(a.name||"")+"</div>"+
+   "<button onclick=\"ackOpen('"+a.id+"')\" style='width:100%;padding:12px;font-size:17px;border-radius:10px;border:1px solid #1976d2;background:#fff;color:#1976d2;font-weight:bold;margin-bottom:8px;'>📄 中身を見る</button>"+
+   "<button onclick=\"ackDone('"+a.id+"',this)\" style='width:100%;padding:14px;font-size:19px;border-radius:10px;border:none;background:#16a34a;color:#fff;font-weight:bold;'>✅ 確認しました</button></div>";
+ }).join("");
+}
+function ackOpen(id){
+ const a=ackReqs.find(function(x){return x.id===id;}); if(!a)return;
+ fsdb.collection("envManuals").doc(a.refId).get().then(function(d){
+  const f=((d.exists&&d.data().attachments)||[])[0];
+  if(!f){alert("PDFがまだ登録されていません。事務所に聞いてください");return;}
+  if(f.fileId)openManualFile(f.fileId); else if(f.url)window.open(f.url,"_blank");
+ }).catch(function(){alert("開けませんでした。電波の良い場所でもう一度お試しください");});
+}
+function ackDone(id,btn){
+ btn.disabled=true; btn.textContent="記録中…";
+ const v={ms:Date.now(),how:"点検ラクラク（"+getVehicle()+"）で確認"};
+ fsdb.collection("isoAcks").doc(id).update(new firebase.firestore.FieldPath("acks",ackStaffNow),v).then(function(){
+  const a=ackReqs.find(function(x){return x.id===id;}); if(a){a.acks=a.acks||{};a.acks[ackStaffNow]=v;}
+  drawAcks();
+ }).catch(function(){btn.disabled=false;btn.textContent="✅ 確認しました";alert("記録できませんでした。電波の良い場所でもう一度押してください");});
+}
+function ackGoOn(){
+ document.getElementById("ackModal").style.display="none";
+ const n=ackNext; ackNext=null; if(n)n();
+}
+
+/* 版 12/11-17：ひとこと問題。その週(月曜はじまり)の最初の1回だけ。答え・とばしたことは isoQuizLog/{週_名前} に1件 */
+let quizNext=null, quizStaff="", quizQ=null, quizWeek="", quizDocId="";
+function weekKey(){const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function checkQuiz(staff,next){
+ quizWeek=weekKey(); quizDocId=(quizWeek+"_"+staff).replace(/[\/\.#\[\]]/g,"-");
+ const lk="quizDone_"+quizDocId;
+ try{if(localStorage.getItem(lk)){next();return;}}catch(e){}
+ fsdb.collection("isoQuizLog").doc(quizDocId).get().then(function(d){
+  if(d.exists){try{localStorage.setItem(lk,"1");}catch(e){} next();return;}
+  return fsdb.collection("isoSettings").doc("quiz").get().then(function(q){
+   const qs=((q.exists&&q.data().qs)||[]).filter(function(x){return !x.off&&x.q&&x.o&&x.o.length===3;});
+   if(!qs.length){next();return;}
+   let h=0; const k=staff+quizWeek; for(let i=0;i<k.length;i++){h=(h*31+k.charCodeAt(i))>>>0;}
+   quizQ=qs[h%qs.length]; quizStaff=staff; quizNext=next; drawQuiz(-1);
+   document.getElementById("quizModal").style.display="flex";
+  });
+ }).catch(function(){next();});
+}
+function drawQuiz(picked){
+ const q=quizQ, box=document.getElementById("quizBody");
+ if(picked<0){
+  box.innerHTML="<div style='font-size:20px;font-weight:bold;margin:6px 0 12px;text-align:left;'>"+escapeText(q.q)+"</div>"+
+   q.o.map(function(o,j){return "<button onclick='quizAnswer("+j+")' style='display:block;width:100%;padding:14px;margin:0 0 10px;font-size:18px;border-radius:12px;border:2px solid #1976d2;background:#fff;color:#0d47a1;font-weight:bold;text-align:left;'>"+["①","②","③"][j]+" "+escapeText(o)+"</button>";}).join("");
+  document.getElementById("quizGo").textContent="とばす（点検へ進む）";
+  return;
+ }
+ const ok=picked===q.a;
+ box.innerHTML="<div style='font-size:26px;font-weight:bold;color:"+(ok?"#15803d":"#b45309")+";margin:6px 0;'>"+(ok?"⭕ 正解！":"おしい！")+"</div>"+
+  (ok?"":"<div style='font-size:18px;font-weight:bold;margin:4px 0;text-align:left;'>正しくは "+["①","②","③"][q.a]+" "+escapeText(q.o[q.a])+"</div>")+
+  "<div style='font-size:16px;line-height:1.6;background:#f1f8e9;border-radius:10px;padding:10px;margin:8px 0;text-align:left;'>💡 "+escapeText(q.w||"")+"</div>";
+ document.getElementById("quizGo").textContent="点検へ進む";
+}
+function quizAnswer(j){
+ const ok=j===quizQ.a;
+ drawQuiz(j);
+ quizSave({staff:quizStaff,week:quizWeek,qid:quizQ.id,choice:j,ok:ok,ms:Date.now(),vehicle:getVehicle()});
+}
+function quizSave(v){
+ fsdb.collection("isoQuizLog").doc(quizDocId).set(v).then(function(){try{localStorage.setItem("quizDone_"+quizDocId,"1");}catch(e){}}).catch(function(){});
+}
+function quizGoOn(fromBtn){
+ const box=document.getElementById("quizBody");
+ if(fromBtn&&box.querySelector("button[onclick^='quizAnswer']")) quizSave({staff:quizStaff,week:quizWeek,skip:true,ms:Date.now(),vehicle:getVehicle()});
+ document.getElementById("quizModal").style.display="none";
+ const n=quizNext; quizNext=null; if(n)n();
+}
+
 function confirmStaff(){
  const staff=document.getElementById("staffSelect").value;
  if(!staff||staff==="未選択"){alert("担当者を選んでください");return;}
-
+ closeStaffModal();
+ checkAcks(staff,function(){checkQuiz(staff,function(){confirmStaffGo(staff);});});
+}
+function confirmStaffGo(staff){
  if(currentType==="daily"){
   location.href="daily.html?vehicle="+encodeURIComponent(getVehicle())+"&staff="+encodeURIComponent(staff)+"&v=113";
   return;
