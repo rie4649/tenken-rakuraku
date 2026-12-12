@@ -40,8 +40,10 @@ background:#ddd;font-weight:bold;cursor:pointer;font-size:14px;
 </div>
 </div>
 
-<header>
-<h1>🚚 点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/12-2</span></h1>
+<header style="position:relative;padding-top:48px;">
+<!-- 版 12/12-5：電話依頼は、タイトルの右横に小さく(案A)。色は青い帯の上で目に入りやすい黄色。点検のボタンのじゃまをしない -->
+<button onclick="location.href='denwa.html'" aria-label="電話依頼" style="position:absolute;right:10px;top:8px;padding:7px 12px;border:2px solid #e65100;border-radius:10px;background:#ffd54f;color:#4e2600;font-size:16px;font-weight:bold;">☎ 電話依頼</button>
+<h1>🚚 点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/12-5</span></h1>
 <p>2026年7月 点検表</p>
 </header>
 <main>
@@ -55,7 +57,6 @@ background:#ddd;font-weight:bold;cursor:pointer;font-size:14px;
 <button class="menuBtn" onclick="showScreen('today')">今日の点検</button>
 <button class="menuBtn" onclick="location.href='report-list.html'">🛠 不具合報告一覧</button>
 <button class="menuBtn" onclick="location.href='clients.html?v=2'">🏢 取引先情報</button>
-<button class="menuBtn" onclick="location.href='denwa.html'">☎ 電話依頼</button>
 <button class="menuBtn" onclick="location.href='emergency.html'">📞 緊急連絡先</button>
 <button class="menuBtn" onclick="location.href='manuals.html?v=2'">📖 環境手順書</button>
 <button class="menuBtn" onclick="showScreen('month')">月間一覧</button>
