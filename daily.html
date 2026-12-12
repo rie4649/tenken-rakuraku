@@ -28,7 +28,7 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 </style>
 </head>
 <body>
-<header><h1>🚛 日常点検表</h1></header>
+<header><h1>🚛 日常点検表<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/12-10</span></h1></header>
 <button class="backBtn" onclick="history.back()">← 戻る</button>
 <div class="box">
 <div id="loadedNote" class="loadedNote">📋 すでに保存されている内容を表示しています。修正したら下の「保存する」を押してください。</div>
@@ -61,6 +61,12 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 <div class="box">
 <b style="font-size:22px;">備考</b>
 <textarea id="memo" rows="5" placeholder="異常内容・気づいたことを入力"></textarea>
+</div>
+<!-- 版 12/12-10：今週のひとこと周知(ISO管理の isoSettings/weekNote)。保存すると「伝わった」が isoNoteSeen に残る -->
+<div id="weekNoteBox" style="display:none;background:#fff8e1;border:3px solid #f9a825;border-radius:16px;padding:14px 16px;margin:0 0 14px;">
+<div style="font-size:15px;font-weight:bold;color:#8d6e63;margin-bottom:4px;">今週のひとこと</div>
+<div id="weekNoteText" style="font-size:21px;font-weight:bold;color:#5d4037;line-height:1.6;"></div>
+<a id="weekNoteLink" href="#" target="_blank" rel="noopener" style="display:none;font-size:15px;color:#1565c0;margin-top:6px;">よその事例を見る</a>
 </div>
 <button class="saveBtn" onclick="saveDaily()">💾 保存する</button>
 
@@ -276,7 +282,7 @@ badItems:badItems,
 memo:memoText,
 savedAt:new Date().toLocaleString()
 }
-}).then(function(){
+}).then(function(){return noteSeen(staff);}).then(function(){
 // 前回と同じ備考なら報告済みなので、もう一度は聞かない（二重登録を防ぐ）
 if(memoText&&memoText!==savedMemo){
 document.getElementById("reportConfirmModal").style.display="flex";
@@ -319,7 +325,48 @@ location.href="qr.html?vehicle="+encodeURIComponent(vehicle)+"&v=112";
 });
 }
 
+/* 版 12/12-10：今週のひとこと周知。決め方は ISO管理の week-note.js の WN.pick と同じ(変えるときは両方) */
+let weekNoteNow=null;
+function wnWeek(dt){const d=new Date(dt||Date.now());d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function wnPick(doc,week){
+ doc=doc||{};const pin=(doc.pins||{})[week];if(pin&&pin.text)return pin;
+ const m=Number(week.slice(5,7)),n=Math.floor(new Date(week+"T00:00:00").getTime()/604800000);
+ const ok=(doc.items||[]).filter(function(x){return !x.off&&x.text;});
+ const season=ok.filter(function(x){return (x.months||[]).length&&x.months.indexOf(m)>=0;}),plain=ok.filter(function(x){return !(x.months||[]).length;});
+ if(season.length&&(n%2===0||!plain.length))return season[Math.floor(n/2)%season.length];
+ if(plain.length)return plain[n%plain.length];
+ return null;
+}
+function showWeekNote(x){
+ if(!x||!x.text)return; weekNoteNow=x;
+ document.getElementById("weekNoteText").textContent=x.text;
+ const a=document.getElementById("weekNoteLink");
+ if(x.link&&/^https:\/\//.test(x.link)){a.href=x.link;a.textContent="よその事例を見る："+(x.linkT||"職場のあんぜんサイト");a.style.display="block";}
+ document.getElementById("weekNoteBox").style.display="block";
+}
+function loadWeekNote(){
+ // 読み込みは1日に1回だけ(同じ日は、この端末に覚えたものを使う)
+ const ck="weekNote_"+key();
+ try{const c=localStorage.getItem(ck);if(c){showWeekNote(JSON.parse(c));return;}}catch(e){}
+ if(!sekineApp||!firebase.firestore)return;
+ sekineApp.firestore().collection("isoSettings").doc("weekNote").get().then(function(d){
+  if(!d.exists)return; const x=wnPick(d.data(),wnWeek()); if(!x)return;
+  const v={id:x.id||"",cat:x.cat||"",text:x.text,link:x.link||"",linkT:x.linkT||""};
+  try{localStorage.setItem(ck,JSON.stringify(v));}catch(e){}
+  showWeekNote(v);
+ }).catch(function(){});
+}
+function noteSeen(staff){
+ // 保存を押した人に「今週のひとこと」が伝わった記録を1件だけ残す(同じ週・同じ人は1回)
+ if(!weekNoteNow||!staff||!sekineApp)return Promise.resolve();
+ const w=wnWeek(), id=(w+"_"+staff).replace(/[\/\.#\[\]]/g,"-"), lk="noteSeen_"+id;
+ try{if(localStorage.getItem(lk))return Promise.resolve();}catch(e){}
+ const p=sekineApp.firestore().collection("isoNoteSeen").doc(id).set({week:w,staff:staff,id:weekNoteNow.id,cat:weekNoteNow.cat,text:weekNoteNow.text,ms:Date.now(),vehicle:getVehicle()})
+  .then(function(){try{localStorage.setItem(lk,"1");}catch(e){}}).catch(function(){});
+ return Promise.race([p,new Promise(function(r){setTimeout(r,2000);})]);
+}
 document.addEventListener("DOMContentLoaded",function(){
+try{loadWeekNote();}catch(e){}
 document.getElementById("vehicleText").textContent=getVehicle();
 document.getElementById("dateText").textContent=y()+"年"+m()+"月"+d()+"日";
 renderItems();
