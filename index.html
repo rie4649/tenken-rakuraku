@@ -41,7 +41,7 @@ background:#ddd;font-weight:bold;cursor:pointer;font-size:14px;
 </div>
 
 <header>
-<h1>🚚 点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/12-1</span></h1>
+<h1>🚚 点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/12-2</span></h1>
 <p>2026年7月 点検表</p>
 </header>
 <main>
@@ -55,6 +55,7 @@ background:#ddd;font-weight:bold;cursor:pointer;font-size:14px;
 <button class="menuBtn" onclick="showScreen('today')">今日の点検</button>
 <button class="menuBtn" onclick="location.href='report-list.html'">🛠 不具合報告一覧</button>
 <button class="menuBtn" onclick="location.href='clients.html?v=2'">🏢 取引先情報</button>
+<button class="menuBtn" onclick="location.href='denwa.html'">☎ 電話依頼</button>
 <button class="menuBtn" onclick="location.href='emergency.html'">📞 緊急連絡先</button>
 <button class="menuBtn" onclick="location.href='manuals.html?v=2'">📖 環境手順書</button>
 <button class="menuBtn" onclick="showScreen('month')">月間一覧</button>
@@ -214,7 +215,9 @@ requestWakeLock();
 });
 const IDLE_LIMIT_MS = 2 * 60 * 1000;
 const SLIDE_INTERVAL_MS = 10 * 1000;
-// 版 12/12-1：掲示板はじゃまなので外した(電話依頼だけを出す)。また出したいときは、下の行の「//」を消す
+// 版 12/12-2：待ち受け画面(掲示板・電話依頼が勝手に出る)は、やめた。電話依頼は、ホームの「☎ 電話依頼」ボタンから開く。
+// また待ち受け画面を使いたいときは、下の SCREENSAVER_ON を true にする
+const SCREENSAVER_ON = false;
 const SCREENS = [
   // "https://rie4649.github.io/shanai-keijiban/",
   "https://rie4649.github.io/denwa-irai/"
@@ -297,12 +300,14 @@ if(slideTimer){clearInterval(slideTimer);slideTimer=null;}
 resetActivity();
 }
 
+if(SCREENSAVER_ON){
 setInterval(function(){
 if(!screensaverOn && Date.now() - lastActivity >= IDLE_LIMIT_MS){
 enterScreensaver();
 }
 }, 10000);
 enterScreensaver();
+}
 })();
 </script>
 </body>
