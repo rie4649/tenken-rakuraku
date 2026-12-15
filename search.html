@@ -37,6 +37,18 @@ th{background:#e3ecf9}
 .optRow input{width:22px;height:22px}
 .sumTable td:first-child{font-weight:bold;text-align:left}
 .sumTable .zero{color:#bbb}
+.pp .sum{font-size:15px;color:#334155;margin:4px 0 10px;line-height:1.7}
+.pp .rw{display:grid;grid-template-columns:1fr 120px;gap:4px 10px;align-items:center;padding:12px 4px;border-top:1px solid #eee;cursor:pointer}
+.pp .rw:hover{background:#f8fafc}.pp .nm{font-size:19px;font-weight:bold}.pp .ct{text-align:right;font-size:20px;font-weight:bold}.pp .ct small{font-size:13px;color:#64748b}
+.pp .miss{grid-column:1/-1;font-size:14px;color:#b91c1c}.pp .miss span{display:inline-block;background:#fee2e2;border-radius:6px;padding:2px 7px;margin:2px 4px 2px 0}
+.pp .pbar{grid-column:1/-1;height:10px;background:#e2e8f0;border-radius:5px;overflow:hidden}.pp .pbar i{display:block;height:100%}
+.pp .cg{color:#16a34a}.pp .cy{color:#d97706}.pp .cr{color:#dc2626}
+.pp .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}.pp .cal div{border-radius:10px;padding:6px 3px;text-align:center;font-size:13px;min-height:54px}
+.pp .cal .h{background:none;font-weight:bold;color:#64748b;min-height:0;padding:2px}.pp .cal .ok{background:#dcfce7}.pp .cal .ng{background:#fee2e2;border:2px solid #ef4444}.pp .cal .off{background:#f1f5f9;color:#94a3b8}.pp .cal .no{background:none}
+.pp .cal b{display:block;font-size:15px}.pp .cal small{font-size:10.5px;line-height:1.3;display:block}
+.pp .mh{font-size:17px;font-weight:bold;margin:16px 0 4px}
+.pp .bk{border:1px solid #cbd5e1;background:#f8fafc;color:#1e293b;width:auto;border-radius:10px;padding:8px 14px;font-size:15px;font-weight:bold;cursor:pointer;margin-bottom:8px}
+@media print{.pp .bk{display:none}}
 .result{page-break-inside:avoid}
 @media print{
 .optRow{display:none}
@@ -48,7 +60,7 @@ body{background:white}
 <body>
 <div class="wrap">
 <button class="backBtn" onclick="location.href='index.html'">← ホームに戻る</button>
-<h1>🔍 点検データ検索</h1>
+<h1>🔍 点検データ検索<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/15-4</span></h1>
 <div class="searchBox">
 <label>車両</label>
 <select id="vehicleSelect"><option value="">読み込み中...</option></select>
@@ -178,6 +190,10 @@ const allOp=document.createElement("option");
 allOp.value="__ALL__";
 allOp.textContent="🚛 全車両（一括）";
 sel.appendChild(allOp);
+const pOp=document.createElement("option");   /* 版 12/15-4：人で探す(点検していない日) */
+pOp.value="__PEOPLE__";
+pOp.textContent="👤 人で探す（点検していない日）";
+sel.appendChild(pOp);
 vehicleList.forEach(function(v){
 const op=document.createElement("option");
 op.value=v;op.textContent=v;sel.appendChild(op);
@@ -227,6 +243,11 @@ const from=parseDateInput(document.getElementById("fromDate").value);
 const to=parseDateInput(document.getElementById("toDate").value);
 if(!from||!to){alert("期間を入れてください");return;}
 if(from>to){alert("開始日が終了日より後になっています");return;}
+
+if(vehicle==="__PEOPLE__"){
+renderPeople(from,to);
+return;
+}
 
 if(vehicle==="__ALL__"){
 renderAllResults(from,to);
@@ -301,6 +322,52 @@ return;
 box.innerHTML=buildVehicleHtml(vehicle,rows,false);
 }
 
+
+/* 版 12/15-4：人で探す。点検者(日常・午前・午後)の名前を日ごとに集め、だれかが点検した日を「会社が動いた日」として、
+   人ごとに「点検した日数 / 会社が動いた日数」と、点検していない日を出す。名前を押すと、その人のカレンダー */
+let PP=null;
+function esc(t){return String(t==null?"":t).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");}
+function peopleData(from,to){
+const days={},per={};
+Object.keys(allData).forEach(function(k){
+const p=parseKey(k);if(!p)return;
+const d=new Date(p.year,p.month-1,p.day);if(d<from||d>to)return;
+const key=p.year+"-"+pad(p.month)+"-"+pad(p.day),day=allData[k]||{};
+Object.keys(day).forEach(function(v){const r=day[v]||{};
+[r.dailyStaff,r.morningStaff,r.afternoonStaff].forEach(function(n){n=String(n||"").trim();if(!n||n==="未選択"||n==="-")return;
+days[key]=1;per[n]=per[n]||{};per[n][key]=per[n][key]||[];if(per[n][key].indexOf(v)<0)per[n][key].push(v);});});
+});
+return {days:Object.keys(days).sort(),per:per};
+}
+function md(k){const a=k.split("-");return Number(a[1])+"/"+Number(a[2]);}
+function renderPeople(from,to){
+PP=peopleData(from,to);PP.from=from;PP.to=to;
+const W=PP.days.length,res=document.getElementById("results");
+if(!W){res.innerHTML="<div class='result pp'><p>この期間の点検データはありません</p></div>";return;}
+const L=Object.keys(PP.per).map(function(n){const got=PP.days.filter(function(d){return PP.per[n][d];});return {n:n,c:got.length,miss:PP.days.filter(function(d){return !PP.per[n][d];})};})
+.sort(function(a,b){return a.c-b.c||a.n.localeCompare(b.n,"ja");});
+res.innerHTML="<div class='result pp'><div class='sum'>会社が点検をしていた日：<b>"+W+"日</b>（だれかが点検した日を、働いた日として数えています）<br>この期間に1回以上点検した人が、点検の少ない人から順にならびます。<b>名前を押すと、その人のカレンダー</b>が出ます。<br><span style='color:#64748b;font-size:13px'>休み・出張・事務の日なども「していない日」に入ります。</span></div>"+
+L.map(function(x){const pc=x.c/W,c=pc>=1?"cg":pc>=.8?"cy":"cr",col=c==="cg"?"#22c55e":c==="cy"?"#f59e0b":"#ef4444";
+return "<div class='rw' onclick='personCal(this.dataset.n)' data-n='"+esc(x.n)+"'><div class='nm'>"+esc(x.n)+"</div><div class='ct "+c+"'>"+x.c+"<small> / "+W+"日</small></div><div class='pbar'><i style='width:"+(pc*100)+"%;background:"+col+"'></i></div>"+
+(x.miss.length?"<div class='miss'>点検していない日："+x.miss.map(function(d){return "<span>"+md(d)+"</span>";}).join("")+"</div>":"<div class='miss' style='color:#16a34a'>全部の日に点検しています ✓</div>")+"</div>";}).join("")+"</div>";
+}
+function personCal(n){
+if(!PP)return;const mine=PP.per[n]||{},res=document.getElementById("results"),W=PP.days.length,got=PP.days.filter(function(d){return mine[d];}).length;
+let h="<div class='result pp'><button class='bk' onclick='renderPeople(PP.from,PP.to)'>← 一覧にもどる</button><div class='sum'><b style='font-size:20px'>"+esc(n)+"</b>　点検した日 <b>"+got+"日</b> / 会社が点検していた日 "+W+"日</div>";
+const s0=new Date(PP.from.getFullYear(),PP.from.getMonth(),1),e0=new Date(PP.to.getFullYear(),PP.to.getMonth(),1);
+for(let m=new Date(s0);m<=e0;m=new Date(m.getFullYear(),m.getMonth()+1,1)){
+h+="<div class='mh'>"+m.getFullYear()+"年"+(m.getMonth()+1)+"月</div><div class='cal'>"+["日","月","火","水","木","金","土"].map(function(d){return "<div class='h'>"+d+"</div>";}).join("");
+for(let i=0;i<m.getDay();i++)h+="<div class='no'></div>";
+const last=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();
+for(let d=1;d<=last;d++){const dt=new Date(m.getFullYear(),m.getMonth(),d),k=m.getFullYear()+"-"+pad(m.getMonth()+1)+"-"+pad(d);
+if(dt<PP.from||dt>PP.to){h+="<div class='no'><b style='color:#cbd5e1'>"+d+"</b></div>";continue;}
+if(mine[k])h+="<div class='ok'><b>"+d+"</b><small>"+esc(mine[k].join("・"))+"</small></div>";
+else if(PP.days.indexOf(k)>=0)h+="<div class='ng'><b>"+d+"</b><small>していない</small></div>";
+else h+="<div class='off'><b>"+d+"</b><small>点検なし</small></div>";}
+h+="</div>";}
+res.innerHTML=h+"<p style='font-size:13px;color:#64748b'>緑＝点検した日（乗った車両）　赤い枠＝会社は点検していたが、この人はしていない日　灰色＝だれも点検していない日</p></div>";
+window.scrollTo(0,res.offsetTop-10);
+}
 function renderAllResults(from,to){
 const box=document.getElementById("results");
 let html="";
