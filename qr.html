@@ -41,7 +41,7 @@ select{width:100%;padding:18px;font-size:24px;border-radius:14px;border:2px soli
 
 <body>
 <header>
-<h1>🚛 点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/12-10</span></h1>
+<h1>🚛 点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/15-2</span></h1>
 <p>車両専用 点検ページ</p>
 </header>
 
@@ -143,7 +143,7 @@ let sekineApp;
 try{sekineApp=firebase.app("sekine");}catch(e){sekineApp=firebase.initializeApp(sekineConfig,"sekine");}
 const fsdb=sekineApp.firestore();
 
-const defaultStaff=["未選択","社長","常務","細田典良","春原誠","高橋由幸","西澤文彦","五十嵐雅文","赤池秀幸","金子政司","大日方広義","金井正美","清水広之","桑野恵","上野雅宏","中村雅志","深澤卓也","仙石寛崇","上野雅也","塩川公明","松下伊織","水野浩","伊部豊","山田由一","池田袈裟人","菊池茂義"];
+const defaultStaff=["未選択","社長","常務"];   /* 版 12/15-2：公開の置き場に名前を書かない。名前はマスタ管理(従業員)と設定から読む */
 
 let currentType="";
 let todayData={};
