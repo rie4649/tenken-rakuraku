@@ -9,6 +9,7 @@ body{margin:0;background:#0a1628;font-family:"Hiragino Sans","Noto Sans JP",Aria
 .big3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
 .big3 div{border:1px solid rgba(125,211,252,.3);border-radius:14px;padding:10px;text-align:center}
 .big3 small{color:#94a3b8;font-size:13px}.big3 b{display:block;font-size:40px;color:#7dd3fc;text-shadow:0 0 12px rgba(125,211,252,.6)}
+.big3 .go{cursor:pointer}.big3 .go:hover{border-color:#7dd3fc}.big3 .go i{display:block;font-style:normal;font-size:12px;color:#7dd3fc}
 .big3 .all b{color:#cbd5e1;text-shadow:none}
 .trk{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
 .tr{border-radius:12px;padding:14px 6px;text-align:center;font-size:17px;font-weight:800;background:rgba(255,255,255,.04);border:1px solid #334155;color:#64748b;cursor:pointer;font-family:inherit}
@@ -19,8 +20,8 @@ body{margin:0;background:#0a1628;font-family:"Hiragino Sans","Noto Sans JP",Aria
 .back{margin-top:16px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:10px;padding:10px 16px;font-size:15px}
 </style></head><body>
 <div class="w">
-<div class="hd"><div><b id="ttl">出発ボード</b><small>版 12/16-1</small></div><span id="when">読み込み中…</span></div>
-<div class="big3"><div><small>本日点検済</small><b id="nDone">―</b></div><div class="all"><small>全部の車</small><b id="nAll">―</b></div><div><small>直っていない不具合</small><b id="nBad">―</b></div></div>
+<div class="hd"><div><b id="ttl">出発ボード</b><small>版 12/16-3</small></div><span id="when">読み込み中…</span></div>
+<div class="big3"><div><small>本日点検済</small><b id="nDone">―</b></div><div class="all"><small>全部の車</small><b id="nAll">―</b></div><div class="go" onclick="location.href='report-list.html?v=2'" role="button" tabindex="0"><small>直っていない不具合</small><b id="nBad">―</b><i>一覧を見る ›</i></div></div>
 <div class="trk" id="trk"></div>
 <button class="back" onclick="location.href='index.html'">← ホームに戻る</button>
 </div>
@@ -36,7 +37,7 @@ if(!firebase.apps.length){firebase.initializeApp({apiKey:"AIzaSyA1GSV7KX6qMbIFIF
 const db=firebase.database();
 </script>
 <script>
-/* 版 12/16-1：事務所の画面に出しておく。つなぎっぱなしにせず、5分ごとに今日の分だけ読み直す。
+/* 版 12/16-1：事務所の画面に出しておく。（版 12/16-3 で、今日の分は入ったときだけ届く形に変えた）
    点検がすんだ車から光る。名前と時間は、車を押したときだけ出す。点検していない車は暗いまま（責める色はつけない） */
 const E=TKC.esc; let vehicles=[], today={}, open={}, lastOk="";
 const pad=n=>String(n).padStart(2,"0"), hm=d=>d.getHours()+"時"+pad(d.getMinutes())+"分";
@@ -51,17 +52,18 @@ function draw(){
  document.getElementById("nDone").textContent=n; document.getElementById("nAll").textContent=vehicles.length;
 }
 function tg(i){const v=vehicles[i];open[v]=!open[v];draw();}
-function load(){
- Promise.all([db.ref("tenkenData/"+key()).once("value"),db.ref("reports").once("value")]).then(function(r){
-  today=r[0].val()||{}; const rep=r[1].val()||{}; let b=0; Object.keys(rep).forEach(function(k){const s=(rep[k]||{}).status;if(s==="未対応"||s==="検討中")b++;});
-  document.getElementById("nBad").textContent=b; lastOk=hm(new Date());
-  document.getElementById("when").textContent=lastOk+"の時点・5分ごとに自動で変わる"; document.getElementById("when").className="";
-  draw();
- }).catch(function(){
-  const w=document.getElementById("when"); w.textContent="更新できていません"+(lastOk?"（前回 "+lastOk+"の時点）":""); w.className="err";
- });
-}
+/* 版 12/16-3：今日の点検は「入ったときだけ届く」形にした（5分ごとに読み直さない）。
+   不具合報告は開いたときに1回だけ。画面を見ていないとき（別のタブ・閉じている）は何も読まない */
+let ref=null, curKey="";
+function setWhen(){const w=document.getElementById("when"); w.textContent="点検が入るとすぐ変わる（"+lastOk+"の時点）"; w.className="";}
+function start(){ if(ref) return; curKey=key(); ref=db.ref("tenkenData/"+curKey);
+ ref.on("value",function(s){today=s.val()||{}; lastOk=hm(new Date()); setWhen(); draw();},
+  function(){const w=document.getElementById("when"); w.textContent="更新できていません"+(lastOk?"（前回 "+lastOk+"の時点）":""); w.className="err"; ref=null;}); }
+function stop(){ if(ref){ref.off(); ref=null;} }
+function loadBad(){ db.ref("reports").once("value").then(function(r){const rep=r.val()||{}; let b=0; Object.keys(rep).forEach(function(k){const s=(rep[k]||{}).status;if(s==="未対応"||s==="検討中")b++;}); document.getElementById("nBad").textContent=b;}).catch(function(){}); }
+document.addEventListener("visibilitychange",function(){ if(document.hidden) stop(); else start(); });
+setInterval(function(){ if(ref && key()!==curKey){ stop(); today={}; start(); } },60*1000);   /* 日がかわったら、新しい日に切りかえる（読み込みはその1回だけ） */
+function load(){ loadBad(); if(!document.hidden) start(); }
 TKC.master().then(function(o){vehicles=o.vehicles;draw();load();}).catch(function(){vehicles=JSON.parse(localStorage.getItem("tenken_vehicles")||"[]");draw();load();});
-setInterval(load,5*60*1000);
 </script>
 </body></html>

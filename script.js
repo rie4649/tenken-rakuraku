@@ -566,6 +566,18 @@ function showBadItems(vehicle,day){
 }
 /* ===== 版 12/16-1：ホームのいまのようす ===== */
 let homeReports=null, homeUnchecked=null;
+// 版 12/16-3：「本日の点検」を押すと、車ごとに、だれがいつ点検したかを出す（今ある今日の記録を使うので、読み込みは増えない）
+function showTodayWho(){
+ const vehicles=getVehicles(), data=getData(todayDay()), E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ const d=new Date(); document.getElementById("twDay").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日";
+ const rows=vehicles.map(function(v,i){const r=data[v]||{}, dl=!!(r.dailyDone||r.dailyCheck); return {v:v,i:i,r:r,dl:dl,n:(r.morning?1:0)+(r.afternoon?1:0)+(dl?1:0)};});
+ rows.sort(function(a,b){return (b.n>0)-(a.n>0)||a.i-b.i;});   // 点検した車が上、まだの車が下（中は元の並び）
+ const cell=function(on,t,w){return on?"<td class='ok'>"+((t||w)?E(t||"")+(t&&w?" ":"")+E(w||""):"済")+"</td>":"<td class='no'>―</td>";};
+ document.getElementById("twBody").innerHTML="<table><tr><th style='text-align:left;padding-left:14px'>車</th><th>午前</th><th>午後</th><th>日常点検</th></tr>"+
+  rows.map(function(x){const r=x.r;return "<tr><td class='c'>"+E(x.v)+"</td>"+cell(r.morning,r.morningTime,r.morningStaff)+cell(r.afternoon,r.afternoonTime,r.afternoonStaff)+cell(x.dl,"",r.dailyStaff||r.morningStaff)+"</tr>";}).join("")+"</table>";
+ document.getElementById("twBg").classList.add("on");
+}
+
 function renderHome(){
  const box=document.getElementById("homeNow"); if(!box)return;
  const vehicles=getVehicles(), data=getData(todayDay());
