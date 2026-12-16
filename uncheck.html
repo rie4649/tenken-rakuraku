@@ -35,7 +35,7 @@ const db=firebase.database();
 const E=TKC.esc, md=ds=>{const a=String(ds).split("-");return Number(a[1])+"月"+Number(a[2])+"日";};
 Promise.all([TKC.summary("unchecked"),TKC.summary("status")]).then(function(r){
  const u=r[0], st=r[1];
- if(!u){document.getElementById("note").innerHTML="まだ集計がありません。<br>スプレッドシート「点検の記録」の準備がすんで、毎晩の集計が始まると出ます。";return;}
+ if(!u){document.getElementById("note").innerHTML="まだ集計がありません。<br>スプレッドシート「車両点検の記録」の準備がすんで、毎晩の集計が始まると出ます。";return;}
  document.getElementById("note").innerHTML="<b>"+E(u.updated)+"</b> の集計（3日前までの分）<br>関根カレンダーで乗る予定だった車に、日常点検の記録がなかった日です。カレンダーや点検があとから直ると、次の晩に消えます。";
  if(st&&st.failDays&&st.failDays.length)document.getElementById("note").insertAdjacentHTML("afterend","<div class='warn'>集計できていない日が "+st.failDays.length+" 日あります（スプレッドシートの「集計の記録」を見てください）</div>");
  const by={}; (u.items||[]).forEach(function(x){(by[x.ds]=by[x.ds]||[]).push(x);});
