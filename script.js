@@ -569,9 +569,12 @@ let homeReports=null, homeUnchecked=null;
 function renderHome(){
  const box=document.getElementById("homeNow"); if(!box)return;
  const vehicles=getVehicles(), data=getData(todayDay());
- let done=0; vehicles.forEach(function(v){const r=data[v]||{}; if(r.dailyDone||r.dailyCheck)done++;});
- document.getElementById("hnDone").innerHTML=done+"<span>/"+vehicles.length+"台</span>";
- document.getElementById("hnUn").innerHTML=homeUnchecked==null?"―":homeUnchecked+"<span>台</span>";
+ // 版 12/16-2：午前・午後の台数、日常点検の台数、出発ボード（日常点検がまだの車）
+ let done=0, am=0, pm=0; vehicles.forEach(function(v){const r=data[v]||{}; if(r.dailyDone||r.dailyCheck)done++; if(r.morning)am++; if(r.afternoon)pm++;});
+ document.getElementById("hnAm").textContent=am;
+ document.getElementById("hnPm").textContent=pm;
+ document.getElementById("hnDone").textContent="日常点検 "+done+"／"+vehicles.length+"台";
+ document.getElementById("hnLeft").innerHTML=(vehicles.length-done)+"<span>台まだ</span>";
  document.getElementById("hnBad").innerHTML=homeReports==null?"―":homeReports+"<span>件</span>";
 }
 function loadHomeNumbers(){
@@ -581,13 +584,6 @@ function loadHomeNumbers(){
   Object.keys(all).forEach(function(k){const r=all[k]||{}; if(r.status==="未対応"||r.status==="検討中")n++;});
   homeReports=n; renderHome();
  }).catch(function(){});
- // 未点検車両（毎晩のまとめ。今月の分）
- TKC.summary("unchecked").then(function(u){
-  if(!u||!u.items){homeUnchecked=null;renderHome();return;}
-  const ym=getCurrentYear()+"-"+String(getCurrentMonth()).padStart(2,"0");
-  const cars={}; u.items.forEach(function(x){if(String(x.ds).slice(0,7)===ym)cars[x.car]=1;});
-  homeUnchecked=Object.keys(cars).length; renderHome();   // 今月、点検記録なしの日があった車の数
- });
 }
 
 function saveToday(){
