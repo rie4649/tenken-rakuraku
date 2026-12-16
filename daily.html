@@ -28,7 +28,7 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 </style>
 </head>
 <body>
-<header><h1>🚛 日常点検表<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/15-2</span></h1></header>
+<header><h1>🚛 日常点検表<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/16-1</span></h1></header>
 <button class="backBtn" onclick="history.back()">← 戻る</button>
 <div class="box">
 <div id="loadedNote" class="loadedNote">📋 すでに保存されている内容を表示しています。修正したら下の「保存する」を押してください。</div>
@@ -74,6 +74,10 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 <div style="background:white;width:100%;max-width:480px;border-radius:18px;padding:24px;text-align:center;">
 <h2 style="font-size:24px;margin:0 0 14px;color:#e53935;">⚠️ 不具合報告の確認</h2>
 <p style="font-size:18px;line-height:1.7;">備考欄に内容が入力されています。<br>この内容を不具合報告として登録しますか？</p>
+<!-- 版 12/16-1：写真をつけられる（なくてもOK）。小さくしてから送る。一覧では押したときだけ読む -->
+<label id="repPhotoLbl" style="display:flex;align-items:center;gap:10px;border:2px dashed #94a3b8;border-radius:12px;padding:12px;font-size:19px;font-weight:bold;color:#334155;margin-top:10px;text-align:left;cursor:pointer;">📷<span>写真をつける（なくてもOK）<br><small style="font-weight:normal;font-size:14px;color:#64748b;">押すとカメラが開きます</small></span>
+<input id="repPhoto" type="file" accept="image/*" capture="environment" style="display:none;" onchange="pickRepPhoto(this)"></label>
+<div id="repPhotoPrev" style="display:none;margin-top:8px;align-items:center;gap:10px;font-size:15px;color:#475569;"><img id="repPhotoImg" style="width:96px;height:72px;object-fit:cover;border-radius:8px;"><span>1枚つけました　<a href="#" onclick="clearRepPhoto();return false;">✕ はずす</a></span></div>
 <button onclick="submitReport(true)" style="width:100%;padding:18px;border:none;border-radius:14px;background:#e53935;color:white;font-size:22px;font-weight:bold;margin-top:14px;">📮 報告する</button>
 <button onclick="submitReport(false)" style="width:100%;padding:16px;border:none;border-radius:14px;background:#555;color:white;font-size:20px;font-weight:bold;margin-top:12px;">スキップして戻る</button>
 </div>
@@ -85,6 +89,7 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 <script src="auth-gate.js?v=2"></script>
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore-compat.js"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script src="tk-common.js?v=1"></script>
 <script>
 const firebaseConfig={
 apiKey:"AIzaSyA1GSV7KX6qMbIFIFz2ZhPNBVksiGxanKA",
@@ -112,20 +117,8 @@ try{sekineApp=firebase.app("sekine");}catch(e){
  try{sekineApp=firebase.initializeApp(sekineConfig,"sekine");}catch(e2){sekineApp=null;}
 }
 function loadMasterStaff(){
- // 担当者はマスタ管理(sekine-store)の従業員を大元として読む
- if(!sekineApp||!firebase.firestore)return Promise.reject(new Error("firestore未読込"));
- return sekineApp.firestore().collection("employees").get().then(function(snap){
-  const arr=[];
-  snap.forEach(function(d){
-   const v=d.data();
-   if(v.name)arr.push({name:v.name,order:(v.order!==undefined&&v.order!==null)?v.order:9999});
-  });
-  arr.sort(function(a,b){return a.order-b.order;});
-  const names=arr.map(function(x){return x.name;});
-  if(!names.length)throw new Error("マスタに従業員なし");
-  if(names[0]!=="未選択")names.unshift("未選択");
-  return names;
- });
+ // 版 12/16-1：社員の一覧は tk-common.js で1日1回だけ読む（開くたびに読まない）
+ return TKC.master().then(function(o){return o.staff;});
 }
 // マスタが読めないときは今までの担当者リストで動かす
 function loadStaffList(){
@@ -294,6 +287,23 @@ alert("保存に失敗しました。通信を確認してください。");
 });
 }
 
+/* 版 12/16-1：不具合の写真。長い辺800px・画質6割くらいに小さくする */
+let repPhotoData="";
+function pickRepPhoto(inp){
+ const f=inp.files&&inp.files[0]; if(!f)return;
+ const img=new Image(), url=URL.createObjectURL(f);
+ img.onload=function(){
+  const k=Math.min(1,800/Math.max(img.width,img.height)), c=document.createElement("canvas");
+  c.width=Math.round(img.width*k); c.height=Math.round(img.height*k);
+  c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+  repPhotoData=c.toDataURL("image/jpeg",0.6); URL.revokeObjectURL(url);
+  document.getElementById("repPhotoImg").src=repPhotoData;
+  document.getElementById("repPhotoPrev").style.display="flex";
+ };
+ img.onerror=function(){alert("写真を読めませんでした。もう一度とってください。");};
+ img.src=url;
+}
+function clearRepPhoto(){repPhotoData="";document.getElementById("repPhoto").value="";document.getElementById("repPhotoPrev").style.display="none";}
 function submitReport(doReport){
 const vehicle=getVehicle();
 const staff=document.getElementById("staffSelect").value;
@@ -317,8 +327,13 @@ staff:staff,
 createdAt:now.getTime()
 };
 
-db.ref("reports").push(newReport).then(function(){
-location.href="report-list.html";
+if(repPhotoData)newReport.photo=true;
+const ref=db.ref("reports").push();
+ref.set(newReport).then(function(){
+ // 写真は別の場所に1枚だけ（一覧を開いても読まない。押したときだけ読む）
+ if(repPhotoData)return db.ref("reportPhotos/"+ref.key).set({img:repPhotoData,ms:Date.now()});
+}).then(function(){
+location.href="report-list.html?v=2";
 }).catch(function(){
 alert("報告の登録に失敗しました。通信を確認してください。");
 location.href="qr.html?vehicle="+encodeURIComponent(vehicle)+"&v=112";

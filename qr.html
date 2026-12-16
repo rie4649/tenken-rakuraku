@@ -25,6 +25,15 @@ body{background:#eef3f8;padding-bottom:120px}
 .mnFile{display:inline-block;margin:6px 6px 0 0;padding:9px 14px;border-radius:10px;background:#e0f5f3;color:#00695c;font-size:15px;font-weight:bold;text-decoration:none;border:1px solid #80cbc4}
 .mnNone{font-size:13px;color:#bbb;margin-top:4px}
 .back{background:#555}
+.karte{background:#0f2a4a}
+.myBtn{margin-top:12px;display:inline-flex;gap:8px;align-items:center;background:#fff;border:1.5px solid #cbd5e1;border-radius:10px;padding:10px 16px;font-size:18px;font-weight:700;color:#334155;font-family:inherit}
+.myBtn span{color:#94a3b8}
+.myBox{margin-top:10px;background:#f8fafc;border:1px solid #dbe3ec;border-radius:12px;padding:12px;text-align:left}
+.myBox h3{margin:0 0 8px;font-size:15px;color:#475569}.myBox h3 small{font-weight:400;margin-left:6px}
+.myRing{display:flex;gap:12px;align-items:center}.myRing svg{width:120px;height:120px;flex:none}
+.myRing b{display:block;font-size:15px;line-height:1.5}.myRing p{margin:4px 0;font-size:13px;color:#475569;line-height:1.5}
+.myDl div{display:grid;grid-template-columns:52px 1fr auto;gap:6px;padding:7px 0;border-top:1px solid #e5e7eb;font-size:15px}
+.myDl small{color:#64748b}
 .ecList{text-align:left}
 .ecItem{border-bottom:1px solid #eee;padding:12px 0}
 .ecLabel{font-size:18px;font-weight:bold;color:#333}
@@ -41,7 +50,7 @@ select{width:100%;padding:18px;font-size:24px;border-radius:14px;border:2px soli
 
 <body>
 <header>
-<h1>🚛 点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/15-2</span></h1>
+<h1>🚛 点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/16-1</span></h1>
 <p>車両専用 点検ページ</p>
 </header>
 
@@ -77,15 +86,21 @@ select{width:100%;padding:18px;font-size:24px;border-radius:14px;border:2px soli
 
 <button class="qrBtn clients" onclick="location.href='clients.html?v=2'">🏢 取引先</button>
 
+<!-- 版 12/16-1：車のカルテ（この車の1年） -->
+<button class="qrBtn karte" onclick="location.href='karte.html?vehicle='+encodeURIComponent(getVehicle())">🚚 この車のカルテ</button>
+
 <button class="qrBtn back" onclick="location.href='index.html?v=113'">一覧へ戻る</button>
 </main>
 
 <div id="staffModal" class="modal">
-  <div class="modalBox">
+  <div class="modalBox" style="max-height:92vh;overflow:auto;">
     <h2 id="modalTitle">点検確認</h2>
     <p>担当者を選んでください</p>
-    <select id="staffSelect"></select>
+    <select id="staffSelect" onchange="document.getElementById('myBox').style.display='none';document.getElementById('myArr').textContent='›';"></select>
     <button class="confirmBtn" onclick="confirmStaff()">確認する</button>
+    <!-- 版 12/16-1：自分の点検を見る（押したときだけ。本人が点検した回数ではなく、予定の車の点検記録） -->
+    <div style="text-align:left;"><button id="myBtn" class="myBtn" onclick="toggleMine()">📊 自分の点検を見る <span id="myArr">›</span></button></div>
+    <div id="myBox" class="myBox" style="display:none;"></div>
     <button class="cancelBtn" onclick="closeStaffModal()">キャンセル</button>
   </div>
 </div>
@@ -115,6 +130,7 @@ select{width:100%;padding:18px;font-size:24px;border-radius:14px;border:2px soli
 <script src="auth-gate.js?v=2"></script>
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore-compat.js"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script src="tk-common.js?v=1"></script>
 
 <script>
 const firebaseConfig={
@@ -294,20 +310,8 @@ function nowTime(){
 }
 
 function loadMasterStaff(){
- // 担当者はマスタ管理(sekine-store)の従業員を大元として読む
- if(!sekineApp||!firebase.firestore)return Promise.reject(new Error("firestore未読込"));
- return sekineApp.firestore().collection("employees").get().then(function(snap){
-  const arr=[];
-  snap.forEach(function(d){
-   const v=d.data();
-   if(v.name)arr.push({name:v.name,order:(v.order!==undefined&&v.order!==null)?v.order:9999});
-  });
-  arr.sort(function(a,b){return a.order-b.order;});
-  const names=arr.map(function(x){return x.name;});
-  if(!names.length)throw new Error("マスタに従業員なし");
-  if(names[0]!=="未選択")names.unshift("未選択");
-  return names;
- });
+ // 版 12/16-1：社員の一覧は tk-common.js で1日1回だけ読む（開くたびに読まない）
+ return TKC.master().then(function(o){return o.staff;});
 }
 // マスタが読めないときは今までの担当者リストで動かす
 function loadStaffList(){
@@ -369,8 +373,41 @@ if((type==="morning" || type==="afternoon") && (r.dailyDone || r.dailyCheck)){
  document.getElementById("staffModal").style.display="flex";
 }
 
+/* ===== 版 12/16-1：自分の点検を見る（毎晩のまとめ tenkenSummary/person を1件だけ読む） ===== */
+function toggleMine(){
+ const box=document.getElementById("myBox");
+ if(box.style.display==="block"){box.style.display="none";document.getElementById("myArr").textContent="›";return;}
+ const name=document.getElementById("staffSelect").value;
+ if(!name||name==="未選択"){alert("先に名前を選んでください");return;}
+ box.style.display="block";document.getElementById("myArr").textContent="⌃";
+ box.innerHTML="読み込み中…";
+ TKC.summary("person/"+TKC.safeKey(name)).then(function(p){ box.innerHTML=mineHtml(name,p); });
+}
+function mineHtml(name,p){
+ const E=TKC.esc;
+ if(!p) return "<h3>予定の車の点検記録</h3><p style='font-size:15px;color:#475569;'>まだ集計できる日がありません。</p><p style='font-size:12.5px;color:#94a3b8;'>（毎晩、3日前までの分をまとめます）</p>";
+ const md=function(ds){const a=String(ds).split("-");return Number(a[1])+"/"+Number(a[2]);};
+ const head="<h3>予定の車の点検記録<small>"+Number(String(p.ym).slice(5,7))+"月（"+md(p.from)+"〜"+md(p.to)+" 集計分）</small></h3>";
+ if(!p.conf) return head+"<p style='font-size:15px;'>まだ集計できる日がありません"+(p.wait?"（確認待ち "+p.wait+"日）":"")+"</p>";
+ const c=2*Math.PI*50, len=c*p.all/p.conf;
+ let h=head+"<div class='myRing'><svg viewBox='0 0 120 120'><circle cx='60' cy='60' r='50' fill='none' stroke='#e2e8f0' stroke-width='12'/><circle cx='60' cy='60' r='50' fill='none' stroke='#1565c0' stroke-width='12' stroke-linecap='round' stroke-dasharray='"+len+" "+c+"' transform='rotate(-90 60 60)'><animate attributeName='stroke-dasharray' from='0 "+c+"' to='"+len+" "+c+"' dur='1.2s'/></circle><text x='60' y='67' text-anchor='middle' font-size='20' font-weight='800'>"+p.all+"／"+p.conf+"日</text></svg>"+
+  "<div><b>確認できた"+p.conf+"日のうち、"+p.all+"日は予定の車すべてに点検記録あり</b>"+(p.wait?"<p>配車・集計の確認待ち "+p.wait+"日（上の"+p.conf+"日には含めていません）</p>":"")+"<p>本人が点検した回数ではありません。</p></div></div>";
+ const L=(p.detail||[]).slice().sort(function(a,b){return a.ds<b.ds?-1:1;});
+ if(L.length){
+  h+="<div class='myDl'>"+L.map(function(x){
+   let mid,right="";
+   if(x.st==="part"){mid=(x.cars||[]).map(function(c){return E(c.car)+"："+(c.rec?"記録あり":"記録なし");}).join("<br>")+"<br><small>すべての車に記録がある日には含めていません</small>";}
+   else if(x.st==="wait"){mid=(x.cars||[]).map(function(c){return E(c.car);}).join("・")||"（車が未入力）";right="<small>配車確認待ち（集計対象外）</small>";}
+   else {mid=(x.cars||[]).map(function(c){return E(c.car);}).join("・");right="<small>確認できていません</small>";}
+   return "<div><span>"+md(x.ds)+"</span><span>"+mid+"</span>"+right+"</div>";
+  }).join("")+"</div>";
+ }
+ if(p.all) h+="<p style='font-size:13px;color:#64748b;margin:8px 0 0;'>ほかの"+p.all+"日は、予定の車すべてに点検記録あり</p>";
+ return h;
+}
 function closeStaffModal(){
  document.getElementById("staffModal").style.display="none";
+ document.getElementById("myBox").style.display="none";document.getElementById("myArr").textContent="›";
 }
 
 /* 版 12/11-11：担当者を選んだら、まだ確認していない「新しくなったきまり」があるか見る(1日1回だけ読む・失敗したらそのまま点検へ) */

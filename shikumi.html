@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>点検ラクラクのしくみ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0a1222;font-family:"Hiragino Sans","Noto Sans JP",Arial,sans-serif;color:#e2e8f0}
+.w{max-width:1000px;margin:0 auto;padding:14px 10px 30px}
+h1{margin:6px 0 12px;font-size:22px;letter-spacing:.08em;text-align:center}h1 small{display:block;font-size:11px;opacity:.6;letter-spacing:0;font-weight:400}
+/* 図 */
+.dw{background:radial-gradient(ellipse at 50% 45%,rgba(59,130,246,.18),transparent 60%),#0b0f17;border-radius:18px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+svg{width:100%;height:auto;display:block}
+.ln{fill:none;stroke:#1e3a5f;stroke-width:2.2;transition:.3s}.ln.on{stroke:#38bdf8;stroke-width:3.5;filter:url(#gl)}
+.pk{fill:#e0f2fe;filter:url(#gl);opacity:0}
+.nb rect{fill:#111c2e;stroke:#24405f;stroke-width:1.5;transition:.3s}.nb.on rect{fill:#0c2a4a;stroke:#38bdf8;filter:url(#gl)}
+.nb text{fill:#e2e8f0;font-size:15px;font-weight:700}.nb .s{fill:#7dd3fc;font-size:11.5px;font-weight:400}
+.nb.new rect{stroke:#f59e0b}.nb.new .s{fill:#fbbf24}
+.nb{cursor:pointer}
+.ex{min-height:64px;margin-top:10px;background:#111c2e;border:1px solid #24405f;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.7}
+.ex b{color:#7dd3fc}
+
+.back{display:block;margin:16px auto 0;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:10px;padding:10px 16px;font-size:15px}
+</style></head><body><div class="w">
+<h1>点検ラクラクのしくみ<small>版 12/16-1</small></h1>
+<div class="dw"><svg viewBox="0 0 1000 560" id="sv"><defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<radialGradient id="cg"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#0c2a4a"/></radialGradient></defs>
+<g id="L"></g><g id="N"></g>
+<g><circle cx="500" cy="280" r="98" fill="url(#cg)" stroke="#38bdf8" stroke-width="3" filter="url(#gl)"><animate attributeName="r" values="96;101;96" dur="3s" repeatCount="indefinite"/></circle>
+<text x="500" y="262" text-anchor="middle" font-size="34">🚚</text><text x="500" y="298" text-anchor="middle" fill="#fff" font-size="22" font-weight="800">点検ラクラク</text><text x="500" y="322" text-anchor="middle" fill="#bae6fd" font-size="12.5">QRを読むだけ</text></g>
+<g id="P"></g>
+<text x="120" y="34" text-anchor="middle" fill="#64748b" font-size="13" letter-spacing="4">はいるもの</text><text x="880" y="34" text-anchor="middle" fill="#64748b" font-size="13" letter-spacing="4">できるもの</text>
+</svg></div>
+<div class="ex" id="ex">線や四角を押すと、光って説明が出ます。押さないと、順番に光ります。</div>
+
+<button class="back" onclick="history.back()">← もどる</button>
+</div>
+<script>
+const IN=[["📱","車のQR","運転手がスマホで読む",0],["👷","点検した人","社員の一覧（マスタ）",0],["📅","関根カレンダー","だれがどの車に乗る予定か",0],["🛠","不具合の報告","写真もつけられる",0],["💬","今週のひとこと","スプレッドシートの文",0]];
+const OUT=[["✅","今日の点検","出発ボードが光る",0],["🚫","未点検車両一覧","予定の車に記録なし",0],["🌙","毎日の記録","スプレッドシートに自動",0],["📅","月のまとめ・PDF","月1回 自動",0],["📊","ISO管理へ報告","車ごとの点検率",0],["🔧","整備へ","直っていない不具合",0]];
+const EX={i0:"車に貼ったQRを読むと、その車の点検画面がすぐ開きます。アプリを探す手間はありません。",i1:"点検した人は社員の一覧から選びます。一覧は1日1回だけ読むので軽くなります。",i2:"関根カレンダーの「乗る予定の車・人」と見くらべて、点検の記録がない車を見つけます（3日たってから）。",i3:"こわれた所を報告。写真もつけられます。事務所の一覧に届き、何日たっているかも出ます。",i4:"文はスプレッドシートで管理。保存ボタンの上に出て、保存した人に伝わった記録が自動で残ります。",
+o0:"今日、何台が点検をすませたか。ホームの「本日点検済」に出ます。",o1:"予定の車に点検の記録がない日を一覧に。事務所確認用から開きます。",o2:"毎晩3日前の分を、スプレッドシートに1台1行で自動記録。手入力なし。",o3:"毎月4日に前の月をまとめ、PDFもドライブに自動で保存。手で作るPDFはいらなくなります。",o4:"車ごとの点検率（点検済み÷（点検済み＋点検記録なし））を、ISO管理が読みます。",o5:"直っていない不具合は、月1回のまとめで整備担当に見せられます。"};
+const L=document.getElementById('L'),N=document.getElementById('N'),P=document.getElementById('P'),NS='http://www.w3.org/2000/svg';
+const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||N).appendChild(e);return e};
+const items=[];
+function side(arr,isIn){const n=arr.length,gap=500/n;arr.forEach((x,i)=>{const y=50+gap*i+gap/2,id=(isIn?'i':'o')+i,bx=isIn?20:780,w=200;
+ const sx=isIn?bx+w:500+98,ex=isIn?500-98:bx,sy=isIn?y:280,ey=isIn?280:y;
+ const d=`M${isIn?bx+w:598},${isIn?y:280} C${isIn?330:690},${isIn?y:280} ${isIn?330:690},${isIn?280:y} ${isIn?402:bx},${isIn?280:y}`;
+ const ln=mk('path',{d,class:'ln'},L);const g=mk('g',{class:'nb'+(x[3]?' new':'')});mk('rect',{x:bx,y:y-30,width:w,height:60,rx:12},g);
+ const t=mk('text',{x:bx+14,y:y-4},g);t.textContent=x[0]+' '+x[1];const s=mk('text',{x:bx+14,y:y+17,class:'s'},g);s.textContent=x[2];
+ const pk=mk('circle',{r:5,class:'pk'},P);items.push({id,ln,g,pk,d,isIn});g.onclick=ln.onclick=()=>{stop=true;show(items.findIndex(z=>z.id===id))};});}
+side(IN,1);side(OUT,0);
+let cur=-1,stop=false,anim;
+function show(k){items.forEach((z,i)=>{z.ln.classList.toggle('on',i===k);z.g.classList.toggle('on',i===k);z.pk.style.opacity=0});const z=items[k];cur=k;
+ document.getElementById('ex').innerHTML='<b>'+(z.isIn?IN[+z.id.slice(1)][1]:OUT[+z.id.slice(1)][1])+'</b>　'+EX[z.id];
+ const len=z.ln.getTotalLength();let t0=null;cancelAnimationFrame(anim);const st=ts=>{t0=t0||ts;const p=Math.min(1,(ts-t0)/1100),pt=z.ln.getPointAtLength(len*p);z.pk.setAttribute('cx',pt.x);z.pk.setAttribute('cy',pt.y);z.pk.style.opacity=p<1?1:0;if(p<1)anim=requestAnimationFrame(st)};anim=requestAnimationFrame(st);}
+setInterval(()=>{if(!stop)show((cur+1)%items.length)},2600);show(0);
+
+</script></body></html>

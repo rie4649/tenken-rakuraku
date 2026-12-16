@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>未点検車両一覧</title>
+<style>
+body{margin:0;background:#f4f6f9;font-family:"Hiragino Sans","Noto Sans JP",Arial,sans-serif;color:#0f172a}
+header{background:#0f2a4a;color:#fff;padding:16px;text-align:center}header h1{margin:0;font-size:24px}header small{opacity:.7;font-size:11px}
+.w{max-width:680px;margin:0 auto;padding:12px}
+.note{background:#fff;border:1px solid #dbe3ec;border-radius:12px;padding:12px;font-size:15px;line-height:1.7;color:#334155}
+.day{margin-top:12px;background:#fff;border-radius:12px;border:1px solid #dbe3ec;overflow:hidden}
+.day h2{margin:0;font-size:16px;background:#f1f5f9;padding:8px 12px;color:#475569}
+.row{display:flex;justify-content:space-between;gap:10px;padding:10px 12px;border-top:1px solid #f1f5f9;font-size:17px}
+.row b{color:#c2410c}.row span{color:#475569;font-size:15px;text-align:right}
+.warn{margin-top:10px;background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;border-radius:10px;padding:10px;font-size:15px}
+.back{display:block;width:100%;margin:16px 0;padding:14px;border:none;border-radius:12px;background:#555;color:#fff;font-size:18px;font-weight:bold}
+</style></head><body>
+<header><h1>未点検車両一覧</h1><small>事務所確認用・版 12/16-1</small></header>
+<div class="w">
+<div class="note" id="note">読み込み中…</div>
+<div id="list"></div>
+<button class="back" onclick="location.href='index.html'">← ホームに戻る</button>
+</div>
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-auth-compat.js"></script>
+<script src="auth-gate.js?v=2"></script>
+<script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore-compat.js"></script>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script src="tk-common.js?v=1"></script>
+<script>
+if(!firebase.apps.length){firebase.initializeApp({apiKey:"AIzaSyA1GSV7KX6qMbIFIFz2ZhPNBVksiGxanKA",authDomain:"tenken-rakuraku.firebaseapp.com",databaseURL:"https://tenken-rakuraku-default-rtdb.firebaseio.com",projectId:"tenken-rakuraku",storageBucket:"tenken-rakuraku.firebasestorage.app",messagingSenderId:"546571524606",appId:"1:546571524606:web:dbe38f12c4b6ab4ad148af"});}
+const db=firebase.database();
+</script>
+<script>
+/* 版 12/16-1：毎晩スプレッドシートがまとめた「点検記録なし」の日と車（関根カレンダーで乗る予定だった車に、日常点検の記録がない）。読むのは小さいまとめ1つだけ */
+const E=TKC.esc, md=ds=>{const a=String(ds).split("-");return Number(a[1])+"月"+Number(a[2])+"日";};
+Promise.all([TKC.summary("unchecked"),TKC.summary("status")]).then(function(r){
+ const u=r[0], st=r[1];
+ if(!u){document.getElementById("note").innerHTML="まだ集計がありません。<br>スプレッドシート「点検の記録」の準備がすんで、毎晩の集計が始まると出ます。";return;}
+ document.getElementById("note").innerHTML="<b>"+E(u.updated)+"</b> の集計（3日前までの分）<br>関根カレンダーで乗る予定だった車に、日常点検の記録がなかった日です。カレンダーや点検があとから直ると、次の晩に消えます。";
+ if(st&&st.failDays&&st.failDays.length)document.getElementById("note").insertAdjacentHTML("afterend","<div class='warn'>集計できていない日が "+st.failDays.length+" 日あります（スプレッドシートの「集計の記録」を見てください）</div>");
+ const by={}; (u.items||[]).forEach(function(x){(by[x.ds]=by[x.ds]||[]).push(x);});
+ const days=Object.keys(by).sort().reverse();
+ document.getElementById("list").innerHTML=days.length?days.map(function(ds){
+  return "<div class='day'><h2>"+md(ds)+"</h2>"+by[ds].map(function(x){return "<div class='row'><b>"+E(x.car)+"</b><span>乗る予定："+E(x.goers||"―")+"</span></div>";}).join("")+"</div>";
+ }).join(""):"<div class='note' style='margin-top:12px;'>点検記録なしの日はありません 👍</div>";
+});
+</script>
+</body></html>

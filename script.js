@@ -37,38 +37,9 @@ let sekineApp=null;
 try{sekineApp=firebase.app("sekine");}catch(e){
  try{sekineApp=firebase.initializeApp(sekineConfig,"sekine");}catch(e2){sekineApp=null;}
 }
-function loadMasterStaff(){
- if(!sekineApp||!firebase.firestore)return Promise.reject(new Error("firestore未読込"));
- return sekineApp.firestore().collection("employees").get().then(function(snap){
-  const arr=[];
-  snap.forEach(function(d){
-   const v=d.data();
-   if(v.name)arr.push({name:v.name,order:(v.order!==undefined&&v.order!==null)?v.order:9999});
-  });
-  arr.sort(function(a,b){return a.order-b.order;});
-  const names=arr.map(function(x){return x.name;});
-  if(!names.length)throw new Error("マスタに従業員なし");
-  if(names[0]!=="未選択")names.unshift("未選択");
-  return names;
- });
-}
-function loadMasterVehicles(){
- if(!sekineApp||!firebase.firestore)return Promise.reject(new Error("firestore未読込"));
- return sekineApp.firestore().collection("master_vehicles").get().then(function(snap){
-  const names=[];
-  const shaken={};
-  snap.forEach(function(d){
-   const v=d.data();
-   const disp=(v.nickname||"").trim()||(v.number||"").trim();
-   if(!disp)return;
-   names.push(disp);
-   if(v.shakenDate)shaken[disp]=v.shakenDate;
-  });
-  names.sort(function(a,b){return a.localeCompare(b,"ja");});
-  if(!names.length)throw new Error("マスタに車両なし");
-  return {vehicles:names,shaken:shaken};
- });
-}
+/* 版 12/16-1：社員と車の一覧は tk-common.js で1日1回だけ読む（前は開くたびに約70件読んでいた） */
+function loadMasterStaff(){return TKC.master().then(function(o){return o.staff;});}
+function loadMasterVehicles(){return TKC.master().then(function(o){return {vehicles:o.vehicles,shaken:o.shaken};});}
 
 let pendingVehicle="";
 let pendingType="";
@@ -199,47 +170,25 @@ function saveVehicleFields(day,vehicle,fields){
  return tenkenDB.ref("tenkenData/"+k+"/"+vehicle).update(fields);
 }
 function loadSettings(){
- // 担当者は従来どおり点検ラクラク側、車両・車検はマスタ管理を大元に
- return Promise.all([
-  loadMasterVehicles().catch(function(e){return null;}),
-  tenkenDB.ref("settings/staff").once("value"),
-  tenkenDB.ref("settings/vehicles").once("value"),
-  tenkenDB.ref("settings/shaken").once("value"),
-  loadMasterStaff().catch(function(e){return null;})
- ]).then(function(results){
-
-  const master = results[0];
-  const staff = results[4] || results[1].val() || defaultStaff;
-
-  let vehicles, shaken;
-  if(master){
-   vehicles = master.vehicles;
-   shaken = master.shaken;
-  }else{
-   // マスタが読めないときは従来データで動く(オフライン等)
-   vehicles = results[2].val() || JSON.parse(localStorage.getItem("tenken_vehicles")||"null") || defaultVehicles;
-   shaken = results[3].val() || JSON.parse(localStorage.getItem("tenken_shaken")||"null") || {};
-  }
-
-  safeSet("tenken_vehicles", JSON.stringify(vehicles));
-  safeSet("tenken_staff", JSON.stringify(staff));
-  safeSet("tenken_shaken", JSON.stringify(shaken));
-
-  if(!results[1].val()){
-   tenkenDB.ref("settings/staff").set(defaultStaff);
-  }
+ // 版 12/16-1：マスタ管理を大元に、1日1回だけ読む。読めないときだけ点検ラクラクの設定を読む
+ return TKC.master().then(function(o){
+  safeSet("tenken_vehicles", JSON.stringify(o.vehicles));
+  safeSet("tenken_staff", JSON.stringify(o.staff));
+  safeSet("tenken_shaken", JSON.stringify(o.shaken||{}));
+ }).catch(function(){
+  return Promise.all([tenkenDB.ref("settings/staff").once("value"),tenkenDB.ref("settings/vehicles").once("value"),tenkenDB.ref("settings/shaken").once("value")]).then(function(r){
+   if(r[0].val())safeSet("tenken_staff",JSON.stringify(r[0].val()));
+   if(r[1].val())safeSet("tenken_vehicles",JSON.stringify(r[1].val()));
+   if(r[2].val())safeSet("tenken_shaken",JSON.stringify(r[2].val()));
+  });
  });
 }
 function loadFirebase(){
- // 端末には今月と先月の分だけ置く（古い月は消して容量オーバーを防ぐ）
+ // 版 12/16-1：はじめに読むのは「今日」の分だけ。月の記録は、月間一覧を開いたときだけ読む
  purgeOldDays(recentMonths());
- const y=getCurrentYear(),m=getCurrentMonth();
- const py=m===1?y-1:y,pm=m===1?12:m-1;
- return Promise.all([loadMonth(y,m),loadMonth(py,pm)]).then(function(){
-  renderToday();
-  renderMonth();
-  watchToday();
- });
+ watchToday();
+ renderToday();
+ return Promise.resolve();
 }
 // 今日の記録をリアルタイムで見張る（トラックでQR保存したらPCにもすぐ出る）
 let watchingKey="";
@@ -252,6 +201,7 @@ function watchToday(){
   safeSet(k,JSON.stringify(snap.val()||{}));
   renderToday();
   renderMonth();
+  renderHome();
  });
 }
 // 開きっぱなしで日付が変わったときも、新しい日を見張り直す
@@ -288,6 +238,10 @@ function showScreen(id){
  if(screen)screen.classList.add("active");
  renderToday();
  renderMonth();
+ if(id==="month"){
+  loadMonth(getMonthViewYear(),getMonthViewMonth()).then(function(){renderMonth();}).catch(function(){alert("この月の記録の読み込みに失敗しました。通信を確認してください。");});
+ }
+ if(id==="home")renderHome();
 }
 
 function statusColor(done){
@@ -610,6 +564,32 @@ function showBadItems(vehicle,day){
 
   alert(vehicle + " の否の項目\n\n" + text);
 }
+/* ===== 版 12/16-1：ホームのいまのようす ===== */
+let homeReports=null, homeUnchecked=null;
+function renderHome(){
+ const box=document.getElementById("homeNow"); if(!box)return;
+ const vehicles=getVehicles(), data=getData(todayDay());
+ let done=0; vehicles.forEach(function(v){const r=data[v]||{}; if(r.dailyDone||r.dailyCheck)done++;});
+ document.getElementById("hnDone").innerHTML=done+"<span>/"+vehicles.length+"台</span>";
+ document.getElementById("hnUn").innerHTML=homeUnchecked==null?"―":homeUnchecked+"<span>台</span>";
+ document.getElementById("hnBad").innerHTML=homeReports==null?"―":homeReports+"<span>件</span>";
+}
+function loadHomeNumbers(){
+ // 直っていない不具合（未対応・検討中）
+ tenkenDB.ref("reports").once("value").then(function(s){
+  const all=s.val()||{}; let n=0;
+  Object.keys(all).forEach(function(k){const r=all[k]||{}; if(r.status==="未対応"||r.status==="検討中")n++;});
+  homeReports=n; renderHome();
+ }).catch(function(){});
+ // 未点検車両（毎晩のまとめ。今月の分）
+ TKC.summary("unchecked").then(function(u){
+  if(!u||!u.items){homeUnchecked=null;renderHome();return;}
+  const ym=getCurrentYear()+"-"+String(getCurrentMonth()).padStart(2,"0");
+  const cars={}; u.items.forEach(function(x){if(String(x.ds).slice(0,7)===ym)cars[x.car]=1;});
+  homeUnchecked=Object.keys(cars).length; renderHome();   // 今月、点検記録なしの日があった車の数
+ });
+}
+
 function saveToday(){
  alert("保存済みです");
 }
@@ -660,8 +640,12 @@ function exportMonthCSV(){
 }
 
 document.addEventListener("DOMContentLoaded",function(){
+ // 版 12/16-1：前に見た中身をすぐ出してから、新しい記録を読む
+ renderToday(); renderHome();
  loadSettings().then(function(){
   renderShakenWarning();
+  renderHome();
+  loadHomeNumbers();
   return loadFirebase();
  }).catch(function(){
   alert("データの読み込みに失敗しました。通信を確認して、画面を開き直してください。");
