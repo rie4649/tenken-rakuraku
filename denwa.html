@@ -47,7 +47,7 @@ tr.done td{color:#94a3b8;background:#f8fafc}tr.done td.cn b,tr.done td.ad a{colo
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 </head>
 <body>
-<div class="bar"><button onclick="location.href='index.html'">← 戻る</button><h1>🚚 引き取りの依頼</h1><span>版 12/18-2</span></div>
+<div class="bar"><button onclick="location.href='index.html'">← 戻る</button><h1>🚚 引き取りの依頼</h1><span>版 12/18-4</span></div>
 <div class="wrap">
   <p class="info" id="info">読み込んでいます…</p>
   <div id="list"></div>
@@ -80,9 +80,10 @@ function isPickup(r){ return (r.contents||[]).indexOf("引き取り希望")>=0; 
 const DONE_UNTIL="2026-12-11";
 const assumed=r=>!r.pickupResult && String(r.requestDate||"")<=DONE_UNTIL;
 const isDone=r=>r.pickupResult==="done";
-/* 回収済みは、その日のうちは下にうすく残し、次の日に消す */
-function visible(r){ if(!isPickup(r) || assumed(r)) return false; if(!isDone(r)) return true;
-  const day=r.pickupDoneAt||r.pickupDate||""; return !day || day>=TODAY; }
+/* 版 12/18-3：回収済みは一覧に出さない。この画面で今押したものだけ、取り消せるように下にうすく残す（開き直すと消える） */
+const JUST=new Set();
+/* 版 12/18-4：電話依頼で「対応済み」にしたものも出さない */
+function visible(r){ if(!isPickup(r) || assumed(r) || r.status==="対応済み") return false; return !isDone(r) || JUST.has(r.id); }
 function draw(){
   const L=ROWS.filter(visible).sort((a,b)=>(isDone(a)-isDone(b))||((URG[b.urgency]||0)-(URG[a.urgency]||0))||String(b.requestDate||"").localeCompare(String(a.requestDate||"")));
   const n=L.filter(r=>!isDone(r)).length;
@@ -109,7 +110,7 @@ async function toggle(id,btn){
   btn.disabled=true;
   try{
     await col.doc(id).update({pickupResult:to, pickupDoneAt:to?TODAY:""});
-    r.pickupResult=to; r.pickupDoneAt=to?TODAY:""; draw(); toast(to?"回収済みにしました":"回収済みを取り消しました");
+    r.pickupResult=to; r.pickupDoneAt=to?TODAY:""; JUST.add(id); draw(); toast(to?"回収済みにしました":"回収済みを取り消しました");
   }catch(e){ btn.disabled=false; alert("保存できませんでした。通信を確かめて、もう一度押してください。"); }
 }
 (async function(){
