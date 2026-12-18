@@ -28,10 +28,10 @@ header h1{margin:0;font-size:28px}header p{margin:4px 0 0;font-size:14px;opacity
 </style>
 </head>
 <body>
-<header><h1>🧰 備品管理<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/15-4</span></h1><p>名簿の順にならんでいます</p></header>
+<header><h1>🧰 備品管理<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/18-1</span></h1><p>名簿の順にならんでいます</p></header>
 <div class="wrap">
   <div id="sum" class="sumb"></div><div id="list"><div class="empty">読み込み中…</div></div>
-  <p class="note">交換したとき・こわれたときは、事務所に伝えてください（入れるのは事務所のISO管理です）。<br>色：緑＝まだ先、黄＝半年以内、赤＝交換の時期</p>
+  <p class="note">交換したとき・こわれたときは、事務所に伝えてください（入れるのは事務所のマスタ管理です）。<br>色：緑＝まだ先、黄＝半年以内、赤＝交換の時期</p>
 </div>
 <button class="backBtn" onclick="location.href='index.html'">← 戻る</button>
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-app-compat.js"></script>
@@ -46,7 +46,7 @@ let app=null;try{app=firebase.app("sekine");}catch(e){try{app=firebase.initializ
 const esc=t=>String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 function render(people){
  const L=document.getElementById("list"),S=document.getElementById("sum");
- if(!people.length){S.innerHTML="";L.innerHTML='<div class="empty">まだ入っていません<br>事務所のISO管理で「🧰 備品管理」を開くと入ります</div>';return;}
+ if(!people.length){S.innerHTML="";L.innerHTML='<div class="empty">まだ入っていません<br>事務所のマスタ管理の「🧰 備品」で入れると出ます</div>';return;}
  const P=BihinRule.byRoster(people),cnt=function(k){return P.filter(function(p){return BihinRule.rest(p)[0]===k;}).length;};
  S.innerHTML='全員 <b>'+P.length+'人</b>　交換の時期 <b style="color:#dc2626">'+cnt("r")+'人</b>　半年以内 <b style="color:#d97706">'+cnt("y")+'人</b>';
  L.innerHTML='<div class="tbl"><div class="tr h"><div>順</div><div>名前</div><div>⛑️ ヘルメット（交換）</div><div>🛢️ ドラム缶吊り</div></div>'+P.map(function(p,i){const r=BihinRule.rest(p);
