@@ -47,7 +47,7 @@ tr.done td{color:#94a3b8;background:#f8fafc}tr.done td.cn b,tr.done td.ad a{colo
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 </head>
 <body>
-<div class="bar"><button onclick="location.href='index.html'">← 戻る</button><h1>🚚 引き取りの依頼</h1><span>版 12/18-1</span></div>
+<div class="bar"><button onclick="location.href='index.html'">← 戻る</button><h1>🚚 引き取りの依頼</h1><span>版 12/18-2</span></div>
 <div class="wrap">
   <p class="info" id="info">読み込んでいます…</p>
   <div id="list"></div>
@@ -76,9 +76,12 @@ function itemsText(it){ if(!it) return ""; const p=[];
   if(it.holeDrum>0)p.push("穴ありドラム缶"+it.holeDrum+"本"); if(it.noHoleDrum>0)p.push("穴なしドラム缶"+it.noHoleDrum+"本");
   if(it.flexBag>0)p.push("フレコン"+it.flexBag+"枚"); if(it.box>0)p.push("箱"+it.box+"個"); if(it.other)p.push(it.other); return p.join("・"); }
 function isPickup(r){ return (r.contents||[]).indexOf("引き取り希望")>=0; }
+/* 版 12/18-2：回収済みの印が付いていなくても、12/11までの依頼は回収済みとして出さない（アプリの記録は書きかえない） */
+const DONE_UNTIL="2026-12-11";
+const assumed=r=>!r.pickupResult && String(r.requestDate||"")<=DONE_UNTIL;
 const isDone=r=>r.pickupResult==="done";
 /* 回収済みは、その日のうちは下にうすく残し、次の日に消す */
-function visible(r){ if(!isPickup(r)) return false; if(!isDone(r)) return true;
+function visible(r){ if(!isPickup(r) || assumed(r)) return false; if(!isDone(r)) return true;
   const day=r.pickupDoneAt||r.pickupDate||""; return !day || day>=TODAY; }
 function draw(){
   const L=ROWS.filter(visible).sort((a,b)=>(isDone(a)-isDone(b))||((URG[b.urgency]||0)-(URG[a.urgency]||0))||String(b.requestDate||"").localeCompare(String(a.requestDate||"")));
