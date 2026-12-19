@@ -3,35 +3,64 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>備品管理</title>
+<title>装備管理</title>
 <style>
-body{margin:0;background:#f4f7fb;font-family:Arial,"Hiragino Sans",sans-serif;color:#0f172a}
-header{background:#0077e6;color:#fff;text-align:center;padding:18px 10px 14px}
-header h1{margin:0;font-size:28px}header p{margin:4px 0 0;font-size:14px;opacity:.9}
-.wrap{max-width:900px;margin:0 auto;padding:14px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}
-.pc{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 3px rgba(15,23,42,.1)}
-.pc h3{margin:0 0 6px;font-size:21px;letter-spacing:.04em}
-.ln{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid #f1f5f9}
-.ln .ic{font-size:22px;width:28px;text-align:center}.ln .nm{font-size:15px;font-weight:bold}.ln .dt{font-size:13px;color:#64748b;margin-top:2px}
-.chip{margin-left:auto;flex:none;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:bold;white-space:nowrap}
-.chip.g{background:#dcfce7;color:#166534}.chip.y{background:#fef3c7;color:#92400e}.chip.r{background:#ef4444;color:#fff}.chip.n{background:#f1f5f9;color:#64748b}
-.sumb{display:flex;gap:12px;flex-wrap:wrap;margin:0 2px 10px;font-size:15px;color:#334155}.sumb b{font-size:19px}
-.tbl{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.1)}
-.tr{display:grid;grid-template-columns:30px 1fr 1.4fr 1fr;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid #f1f5f9;font-size:15px}
-.tr.h{background:#f8fafc;border-top:none;font-size:13px;color:#64748b;font-weight:bold}
-.tr .no{color:#94a3b8;font-size:12px}.tr .nm{font-weight:bold;font-size:17px}.tr .chip{margin:0 6px 0 0}
-@media(max-width:600px){.tr{grid-template-columns:24px 1fr 1fr}.tr.h>div:nth-child(4){display:none}.tr>.dcol{grid-column:2/-1;font-size:13px;color:#64748b}}
-.note{color:#64748b;font-size:14px;line-height:1.7;margin:12px 2px}
-.empty{background:#fff;border-radius:14px;padding:30px;text-align:center;color:#64748b}
-.backBtn{width:90%;max-width:620px;margin:16px auto;display:block;padding:18px;border:none;border-radius:16px;background:#555;color:#fff;font-size:22px;font-weight:bold}
+/* 版 12/19-3：装備管理(出発ボードと同じ紺の画面)。言葉：装着中・要交換・交換間近・未装備 */
+body{margin:0;background:#0a1628;font-family:Arial,"Hiragino Sans",sans-serif;color:#e2e8f0}
+.wrap{max-width:900px;margin:0 auto;padding:12px 12px 4px}
+.topb{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.topb button{background:none;border:1px solid #334155;color:#cbd5e1;border-radius:10px;padding:7px 14px;font-size:14px;font-weight:bold;cursor:pointer}
+.topb .vr{font-size:11px;color:#475569}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;margin:4px 2px 10px}.hd b{font-size:26px;letter-spacing:.12em;color:#fff}.hd span{font-size:13px;color:#7dd3fc}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.big3 div{border:1px solid rgba(125,211,252,.3);border-radius:12px;padding:7px 4px;text-align:center}
+.big3 small{font-size:12.5px;color:#94a3b8}.big3 b{display:block;font-size:32px;line-height:1.15;color:#7dd3fc;text-shadow:0 0 12px rgba(125,211,252,.55);font-variant-numeric:tabular-nums}
+.big3 .r b{color:#f87171;text-shadow:0 0 12px rgba(248,113,113,.5)}.big3 .y b{color:#facc15;text-shadow:0 0 12px rgba(250,204,21,.45)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:8px}
+.pr{border:1px solid #1e3a5f;border-radius:12px;padding:10px 12px}.pr.r{border-color:#7f1d1d;background:rgba(127,29,29,.12)}
+.pr .nm{font-size:17px;font-weight:900;color:#fff;margin-bottom:5px;letter-spacing:.04em}
+.pr .l{display:flex;align-items:center;gap:8px;font-size:14px;padding:3px 0}.pr .l .k{width:92px;flex:none;color:#64748b;font-size:12.5px;font-weight:700;white-space:nowrap}
+.st{font-size:12.5px;font-weight:800;border-radius:6px;padding:1px 8px;border:1px solid #334155;color:#94a3b8;white-space:nowrap}
+.st.c{border-color:#38bdf8;color:#7dd3fc}.st.r{border-color:#ef4444;color:#fca5a5;background:rgba(239,68,68,.14)}.st.y{border-color:#ca8a04;color:#fde68a}
+.d{color:#cbd5e1}
+.note{color:#64748b;font-size:13px;line-height:1.7;margin:14px 2px}
+.empty{border:1px solid #1e3a5f;border-radius:14px;padding:30px;text-align:center;color:#94a3b8}
+.backBtn{width:90%;max-width:620px;margin:10px auto 18px;display:block;padding:16px;border:1px solid #334155;border-radius:16px;background:#111c2e;color:#e2e8f0;font-size:20px;font-weight:bold}
 </style>
 </head>
 <body>
-<header><h1>🧰 備品管理<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-1</span></h1></header>
+<!-- 版 12/19-3：開くときの演出(見せるだけ。本当の鍵ではない)。PASSWORD→TENKEN3162→認証→画面。さわると飛ばせる -->
+<style>
+#sbGate{position:fixed;inset:0;z-index:9999;background:#05080f;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .45s;cursor:pointer}
+#sbGate .lb{font-size:15px;letter-spacing:.5em;color:#fff;margin-bottom:14px;font-weight:700;padding-left:.5em}
+#sbGate .bx{width:250px;height:52px;border:1.5px solid #fff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-family:Menlo,Consolas,"Courier New",monospace;font-size:24px;letter-spacing:.18em;color:#fff}
+#sbGate .cur{display:inline-block;width:12px;height:24px;background:#fff;margin-left:2px;animation:sbBl .5s steps(1) infinite}
+@keyframes sbBl{50%{opacity:0}}
+#sbGate .bar{width:250px;height:2px;background:#1e293b;margin-top:10px;overflow:hidden}#sbGate .bar i{display:block;height:100%;width:0;background:#fff;transition:width .5s linear}
+#sbGate .ok{margin-top:22px;height:30px;font-size:22px;font-weight:900;letter-spacing:.6em;padding-left:.6em;color:#fff;transition:text-shadow .3s}
+#sbGate .sm{margin-top:40px;font-size:11px;color:#475569;letter-spacing:.3em}
+</style>
+<div id="sbGate"><div class="lb">PASSWORD</div><div class="bx"><span id="sbPw"></span><span class="cur" id="sbCur"></span></div><div class="bar"><i id="sbBar"></i></div><div class="ok" id="sbOk"></div><div class="sm">関根商店　装備管理</div></div>
+<script>
+(function(){
+ var G=document.getElementById("sbGate"),pw="TENKEN3162",i=0,done=false,T=[];
+ function fin(){if(done)return;done=true;T.forEach(clearTimeout);G.style.opacity="0";setTimeout(function(){G.remove();window.sbOpened=true;document.dispatchEvent(new Event("sbOpen"));},450);}
+ G.onclick=fin;
+ T.push(setTimeout(function step(){document.getElementById("sbPw").textContent=pw.slice(0,++i);
+  if(i<pw.length){T.push(setTimeout(step,95));return;}
+  document.getElementById("sbCur").style.display="none";document.getElementById("sbBar").style.width="100%";
+  T.push(setTimeout(function(){var o=document.getElementById("sbOk");o.textContent="認証";o.style.textShadow="0 0 18px #fff";},550));
+  T.push(setTimeout(fin,1500));
+ },350));
+})();
+</script>
+
 <div class="wrap">
-  <div id="sum" class="sumb"></div><div id="list"><div class="empty">読み込み中…</div></div>
-  <p class="note">交換したとき・こわれたときは、事務所に伝えてください（入れるのは事務所のマスタ管理です）。<br>色：緑＝まだ先、黄＝半年以内、赤＝交換の時期</p>
+  <div class="topb"><button onclick="location.href='index.html'">← ホームへ</button><span class="vr">版 12/19-3</span></div>
+  <div class="hd"><b>装備管理</b><span id="today"></span></div>
+  <div class="big3"><div><small>全員</small><b id="n1">0</b></div><div class="r"><small>要交換</small><b id="n2">0</b></div><div class="y"><small>交換間近</small><b id="n3">0</b></div></div>
+  <div id="list"><div class="empty">読み込み中…</div></div>
+  <p class="note">交換したとき・こわれたときは、事務所に伝えてください（入れるのは事務所のマスタ管理です）。<br>札の色：青＝装着中、黄＝交換間近（半年以内）、赤＝要交換</p>
 </div>
 <button class="backBtn" onclick="location.href='index.html'">← 戻る</button>
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-app-compat.js"></script>
@@ -40,21 +69,33 @@ header h1{margin:0;font-size:28px}header p{margin:4px 0 0;font-size:14px;opacity
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 <script src="bihin-rule.js?v=2"></script>
 <script>
-/* 版 12/15-1：備品管理は見るだけ。ISO管理(sekine-store)の isoBihin/all を1件だけ読み、この端末で6時間おぼえる */
+/* 版 12/15-1：装備管理(もと備品管理)は見るだけ。ISO管理(sekine-store)の isoBihin/all を1件だけ読み、この端末で6時間おぼえる */
 const sekineConfig={apiKey:"AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",authDomain:"sekine-store.firebaseapp.com",projectId:"sekine-store",storageBucket:"sekine-store.firebasestorage.app",messagingSenderId:"781856496751",appId:"1:781856496751:web:e2e1e5de4cd803415a819a"};
 let app=null;try{app=firebase.app("sekine");}catch(e){try{app=firebase.initializeApp(sekineConfig,"sekine");}catch(e2){}}
 const esc=t=>String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+(function(){var d=new Date();document.getElementById("today").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土"[d.getDay()]+"）";})();
+/* 版 12/19-3：上の数は 0,1,2,3…と1つずつ数えあがる(演出が終わってから) */
+let NUM=null;const shown={};
+function countTo(id,n){const el=document.getElementById(id);let v=(shown[id]==null?0:shown[id]);if(v===n){el.textContent=n;return;}
+ const sp=Math.max(35,Math.min(120,1400/Math.max(1,Math.abs(n-v))));(function st(){v+=(n>v?1:-1);el.textContent=v;shown[id]=v;if(v!==n)setTimeout(st,sp);})();}
+function showNums(){if(!NUM||!window.sbOpened)return;countTo("n1",NUM[0]);countTo("n2",NUM[1]);countTo("n3",NUM[2]);}
+document.addEventListener("sbOpen",showNums);
+function hel(p){const r=BihinRule.rest(p),ym=BihinRule.limitYM(p);
+ if(r[0]==="n")return '<span class="st">未装備</span>';
+ if(r[0]==="r")return '<span class="st r">要交換</span><span class="d">'+ym+'</span>';
+ if(r[0]==="y")return '<span class="st y">交換間近</span><span class="d">'+ym+'まで</span>';
+ return '<span class="st c">装着中</span><span class="d">'+ym+'まで</span>';}
 function render(people){
- const L=document.getElementById("list"),S=document.getElementById("sum");
- if(!people.length){S.innerHTML="";L.innerHTML='<div class="empty">まだ入っていません<br>事務所のマスタ管理の「🧰 備品」で入れると出ます</div>';return;}
+ const L=document.getElementById("list");
+ if(!people.length){NUM=[0,0,0];showNums();L.innerHTML='<div class="empty">まだ入っていません<br>事務所のマスタ管理の「装備管理」で入れると出ます</div>';return;}
  const P=BihinRule.byRoster(people),cnt=function(k){return P.filter(function(p){return BihinRule.rest(p)[0]===k;}).length;};
- S.innerHTML='全員 <b>'+P.length+'人</b>　交換の時期 <b style="color:#dc2626">'+cnt("r")+'人</b>　半年以内 <b style="color:#d97706">'+cnt("y")+'人</b>';
- L.innerHTML='<div class="tbl"><div class="tr h"><div>順</div><div>名前</div><div>⛑️ ヘルメット（交換）</div><div>🛢️ ドラム缶吊り</div></div>'+P.map(function(p,i){const r=BihinRule.rest(p);
-  return '<div class="tr"><div class="no">'+(i+1)+'</div><div class="nm">'+esc(p.name)+'</div><div><span class="chip '+r[0]+'">'+r[1]+'</span>'+(p.hStart?BihinRule.limitYM(p):'')+'</div><div class="dcol"><span class="chip n">'+(p.dStart?'支給中':'なし')+'</span>'+esc(p.dStart||'')+'</div></div>';}).join("")+'</div>';
+ NUM=[P.length,cnt("r"),cnt("y")];showNums();
+ L.innerHTML='<div class="cards">'+P.map(function(p){const r=BihinRule.rest(p)[0];
+  return '<div class="pr'+(r==="r"?" r":"")+'"><div class="nm">'+esc(p.name)+'</div><div class="l"><span class="k">ヘルメット</span>'+hel(p)+'</div><div class="l"><span class="k">ドラム缶吊り</span>'+(p.dStart?'<span class="st c">装着中</span><span class="d">'+esc(p.dStart)+'から</span>':'<span class="st">未装備</span>')+'</div></div>';}).join("")+'</div>';
 }
 (function(){
  let c=null;try{c=JSON.parse(localStorage.getItem("tkBihin")||"null");}catch(e){}
- if(c&&(c.people||[]).length&&Date.now()-c.ms<6*3600000){render(c.people);return;}   /* 版 12/15-3：空のときはおぼえない(ISO管理で入れたらすぐ出るように) */
+ if(c&&(c.people||[]).length)render(c.people);   /* 版 12/19-2：おぼえた中身をまず出して、開くたびに1回だけ読み直す(マスタ管理で直したものがすぐ出る) */
  if(!app){document.getElementById("list").innerHTML='<div class="empty">読み込めませんでした</div>';return;}
  app.firestore().collection("isoBihin").doc("all").get().then(function(d){const ps=d.exists?(d.data().people||[]):[];
   if(ps.length){try{localStorage.setItem("tkBihin",JSON.stringify({ms:Date.now(),people:ps}));}catch(e){}}render(ps);
