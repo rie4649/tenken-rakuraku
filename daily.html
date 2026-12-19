@@ -28,7 +28,7 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 </style>
 </head>
 <body>
-<header><h1>🚛 日常点検表<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-5</span></h1></header>
+<header><h1>🚛 日常点検表<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-6</span></h1></header>
 <button class="backBtn" onclick="location.href='index.html'">← ホームに戻る</button>
 <div class="box">
 <div id="loadedNote" class="loadedNote">📋 すでに保存されている内容を表示しています。修正したら下の「保存する」を押してください。</div>
@@ -89,6 +89,10 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 @media (max-width:520px){.rdc{margin:0 8px 14px}.rdBar{gap:6px;padding:0 10px}.rdBar b{font-size:14px;letter-spacing:.06em}.rdK{letter-spacing:.1em}.rdTm{font-size:12px}.rdMv{font-size:18px}}   /* 版 12/19-2：スマホでは少し小さく、ほかの枠と同じ幅に */
 @media (prefers-reduced-motion:reduce){.rdMv,.rdScan,.rdDot{animation:none}}
 </style>
+<!-- 版 12/19-5：本日の指令（電話依頼で書く）。あるときだけ、保存の上に出す。保存すると「伝わった」が残る -->
+<div id="ordBox" style="display:none;margin:0 12px 12px;background:#05070b;color:#e5e5e5;border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:12px 14px;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:22px 22px">
+<div style="font-family:Menlo,Consolas,monospace;font-size:10.5px;letter-spacing:.35em;color:#fcd34d">TODAY'S ORDER　本日の指令</div>
+<div id="ordText" style="font-size:18px;font-weight:800;color:#fff;margin-top:8px;line-height:1.6;white-space:pre-wrap"></div></div>
 <div id="weekNoteBox" class="rdc">
 <div class="rdBar"><div class="rdScan"></div><span class="rdDot"></span><b>関根レーダー</b><span class="rdK">巡回報告</span><span class="rdWarn">⚠ 要警戒</span><span class="rdTm" id="rdTm"></span></div>
 <a class="rdMs" id="weekNoteLink" target="_blank" rel="noopener"><div class="rdMv" id="weekNoteText"></div></a>
@@ -114,7 +118,7 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 <script src="auth-gate.js?v=2"></script>
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore-compat.js"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
-<script src="tk-common.js?v=1"></script>
+<script src="tk-common.js?v=2"></script>
 <script>
 const firebaseConfig={
 apiKey:"AIzaSyA1GSV7KX6qMbIFIFz2ZhPNBVksiGxanKA",
@@ -300,7 +304,7 @@ badItems:badItems,
 memo:memoText,
 savedAt:new Date().toLocaleString()
 }
-}).then(function(){return noteSeen(staff);}).then(function(){
+}).then(function(){return noteSeen(staff);}).then(function(){try{return TKC.orderSeen(staff);}catch(e){}}).then(function(){
 // 前回と同じ備考なら報告済みなので、もう一度は聞かない（二重登録を防ぐ）
 if(memoText&&memoText!==savedMemo){
 document.getElementById("reportConfirmModal").style.display="flex";
@@ -452,6 +456,7 @@ function noteSeen(staff){
 
 document.addEventListener("DOMContentLoaded",function(){
 try{loadWeekNote();}catch(e){}
+try{TKC.order().then(function(o){if(o&&o.text){document.getElementById("ordText").textContent=o.text;document.getElementById("ordBox").style.display="block";}});}catch(e){}
 document.getElementById("vehicleText").textContent=getVehicle();
 document.getElementById("dateText").textContent=y()+"年"+m()+"月"+d()+"日";
 renderItems();

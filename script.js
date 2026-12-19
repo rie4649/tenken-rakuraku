@@ -656,7 +656,7 @@ function rotBuild(){
  if(ROT.pick&&ROT.pick.n>0)L.push({t:"引き取りの依頼",n:ROT.pick.n,u:"件",pre:"未回収 ",c:"o",s:ROT.pick.u?"大至急・至急 "+ROT.pick.u+"件":"",go:"denwa.html"});
  if(ROT.gai)L.push({t:"外注の予定",x:ROT.gai.name,c:"bl",s:rotMd(ROT.gai.date)+(rotDays(ROT.gai.date)===0?"　きょう":"　あと"+rotDays(ROT.gai.date)+"日"),go:"https://rie4649.github.io/gaichu-schedule/"});
  if(ROT.radar&&ROT.radar.hi)L.push({t:"関根レーダー　要警戒",x:ROT.radar.text,tx:1,c:"y",s:ROT.radar.from||"",go:"daily.html"});
- if(ROT.board)L.push({t:"社内掲示板　きょう",x:ROT.board,tx:1,c:"bl",s:"",go:"https://rie4649.github.io/shanai-keijiban/"});
+ if(ROT.board)L.push({t:"本日の指令",x:ROT.board.replace(/\s+/g," ").slice(0,40)+(ROT.board.length>40?"…":""),tx:1,c:"bl",s:"押すと全文",go:"#order"});
  ROT.list=L;
  const dots=document.getElementById("rDots"); if(dots)dots.innerHTML=L.length>1?L.map(function(_,i){return "<i"+(i===ROT.i?" class='on'":"")+"></i>";}).join(""):"";
  if(ROT.i<0&&L.length){ROT.i=0;rotShow(true);clearInterval(ROT.t);ROT.t=setInterval(rotNext,4000);}
@@ -678,7 +678,7 @@ function rotShow(first){
  box.classList.add("out"); setTimeout(put,330);
 }
 function rotNext(){ if(ROT.list.length<2){ if(ROT.list.length===1&&ROT.i!==0){ROT.i=0;rotShow();} return; } ROT.i=(ROT.i+1)%ROT.list.length; rotShow(); }
-function hRotGo(){ const x=ROT.shown||ROT.list[ROT.i]; location.href=x?x.go:"report-list.html?v=2"; }
+function hRotGo(){ const x=ROT.shown||ROT.list[ROT.i]; if(x&&x.go==="#order"){ document.getElementById("ordTx").textContent=ROT.board; document.getElementById("ordBy").textContent="電話依頼から"+(ROT.boardBy?"（"+ROT.boardBy+"）":""); document.getElementById("ordBg").classList.add("on"); return; } location.href=x?x.go:"report-list.html?v=2"; }
 function rotLoad(){
  const today=rotYmd(new Date());
  let fs=null; try{ fs=firebase.app("sekine").firestore(); }catch(e){}
@@ -694,12 +694,10 @@ function rotLoad(){
     n++; if(r.urgency==="大至急"||r.urgency==="至急")u++;});
    ROT.pick=rotCache("tkRotPick",0,{n:n,u:u,slot:slot}); rotBuild();
   }).catch(function(){}); }
- // 社内掲示板：きょうの掲示。お昼（12時）すぎに1日1回だけ読む（版 12/19-7）
- const bc=rotCache("tkRotBoard",86400000*2);
- if(bc&&bc.day===today){ROT.board=bc.m;rotBuild();}
- else if(fs&&new Date().getHours()>=12){ fs.collection("keijiban").doc("today").get().then(function(d){const v=d.exists?d.data():{}, m=String(v.message||"").trim();
-   const dd=String(v.date||"").replace(/\//g,"-"), ok=m&&m!=="特に報告なし"&&(dd.indexOf(today)===0||rotYmd(new Date(dd))===today);
-   ROT.board=ok?m.slice(0,60):""; rotCache("tkRotBoard",0,{day:today,m:ROT.board}); rotBuild();}).catch(function(){}); }
+ // 版 12/19-10：本日の指令（電話依頼で書く）。この端末で1時間に1回まで読む。社内掲示板は使わなくなった
+ try{ TKC.order().then(function(o){ ROT.board=(o&&o.text)?o.text:""; ROT.boardBy=(o&&o.by)||""; rotBuild(); }); }catch(e){}
+ // 誕生日（マスタ管理の従業員。おぼえた名簿から。読み込み0回）
+ try{ const bd=TKC.birthdaysToday(), el=document.getElementById("bdayLine"); if(el&&bd.length){ el.innerHTML="今日は <b>"+bd.map(rotEsc).join("さん・")+"さん</b> のお誕生日です<br>おめでとうございます"; el.style.display="block"; } }catch(e){}
  // 外注スケジュール：きょうから先でいちばん近い1件（1日おぼえる）
  const gk="tkRotGai_"+today, ga=rotCache(gk,86400000);
  if(ga!==undefined){ROT.gai=ga;rotBuild();}
