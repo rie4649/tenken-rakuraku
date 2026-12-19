@@ -28,7 +28,7 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 </style>
 </head>
 <body>
-<header><h1>🚛 日常点検表<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-2</span></h1></header>
+<header><h1>🚛 日常点検表<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-4</span></h1></header>
 <button class="backBtn" onclick="history.back()">← 戻る</button>
 <div class="box">
 <div id="loadedNote" class="loadedNote">📋 すでに保存されている内容を表示しています。修正したら下の「保存する」を押してください。</div>
@@ -427,23 +427,29 @@ function loadWeekNote(){
    if(!d.exists)return; const doc=d.data()||{}, pins={};
    Object.keys(doc.pins||{}).forEach(function(w){const p=doc.pins[w];if(p&&!/^r_/.test(p.src||""))pins[w]=p;});
    const x=wnPick({pins:pins,items:doc.items},wnWeek()); if(!x)return;
-   keep({id:x.id||"",cat:x.cat||"",text:x.text,link:x.link||"",from:"安全のひとこと",icon:"🦺",tm:(new Date().getMonth()+1)+"/"+new Date().getDate()});
+   keep({id:x.id||"",cat:x.cat||"",text:x.text,link:x.link||"",from:(x.cat?String(x.cat).replace(/（.*$/,""):"")||"今週のひとこと",icon:/環境/.test(x.cat||"")?"🌱":"🦺",tm:(new Date().getMonth()+1)+"/"+new Date().getDate()});
   });
  };
+ // 版 12/19-4：月曜日は、かならず今週のひとこと(環境方針・著しい環境側面・ヒヤリなど)を出す(ISO 7.3 認識)
+ if(new Date().getDay()===1){try{season();}catch(e){}return;}
  fs.collection("isoSettings").doc("radar").get().then(function(d){
   const v=d.exists?d.data():{}; if(!v.csv)return season();
   return fetch(v.csv,{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){const x=rdPick(t,v.hide||{}); return x?keep(x):season();});
  }).catch(function(){try{season();}catch(e){}});
 }
 function noteSeen(staff){
- // 保存を押した人に「今週のひとこと」が伝わった記録を1件だけ残す(同じ週・同じ人は1回)
+ // 版 12/19-3：保存を押した人に、そのとき札に出ていた知らせが伝わった記録を残す。
+ // 1人1週1件の記録の中に、その週に見た知らせを日ごとに足していく(ISO管理の読み込みはふえない)。同じ日・同じ人は1回だけ
  if(!weekNoteNow||!staff||!sekineApp)return Promise.resolve();
- const w=wnWeek(), id=(w+"_"+staff).replace(/[\/\.#\[\]]/g,"-"), lk="noteSeen_"+id;
+ const w=wnWeek(), id=(w+"_"+staff).replace(/[\/\.#\[\]]/g,"-"), ds=y()+"-"+String(m()).padStart(2,"0")+"-"+String(d()).padStart(2,"0"), lk="noteSeen_"+id+"_"+ds;
  try{if(localStorage.getItem(lk))return Promise.resolve();}catch(e){}
- const p=sekineApp.firestore().collection("isoNoteSeen").doc(id).set({week:w,staff:staff,id:weekNoteNow.id,cat:weekNoteNow.cat,text:weekNoteNow.text,ms:Date.now(),vehicle:getVehicle()})
+ const FV=firebase.firestore.FieldValue, x=weekNoteNow;
+ const one={ds:ds,id:x.id||"",from:x.from||"",text:String(x.text||"").slice(0,120),hi:!!x.hi};
+ const p=sekineApp.firestore().collection("isoNoteSeen").doc(id).set({week:w,staff:staff,id:x.id,cat:x.cat,text:x.text,ms:Date.now(),vehicle:getVehicle(),seen:FV.arrayUnion(one)},{merge:true})
   .then(function(){try{localStorage.setItem(lk,"1");}catch(e){}}).catch(function(){});
  return Promise.race([p,new Promise(function(r){setTimeout(r,2000);})]);
 }
+
 document.addEventListener("DOMContentLoaded",function(){
 try{loadWeekNote();}catch(e){}
 document.getElementById("vehicleText").textContent=getVehicle();
