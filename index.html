@@ -39,7 +39,7 @@ header{background:#0f2a4a!important}
 .hnow b{display:block;font-size:28px;margin-top:2px;color:#0f172a;font-feature-settings:"tnum"}.hnow b span{font-size:14px;color:#64748b;font-weight:600}
 .hnow .ng b{color:#c2410c}
 /* 版 12/19-6：ホームの数字の演出 */
-/* 版 12/19-6：3つ目の札に、いろいろな情報が順に流れる（不具合・車検・引き取り・外注・要警戒・社内掲示板） */
+/* 版 12/19-6：3つ目の札に、いろいろな情報が順に流れる（不具合・車検・引き取り・外注・要警戒・本日の指令） */
 .hrot{position:relative;overflow:hidden;min-height:96px}.hnow .hrot .rs,.hnow .hrot .rdots{border-left:none;padding:0}
 .hrot .rs{animation:rsIn .45s ease-out}
 .hrot .rs.out{animation:rsOut .35s ease-in forwards}
@@ -132,7 +132,7 @@ header{background:#0f2a4a!important}
 
 <header style="position:relative;">
 <!-- 版 12/15-1：電話依頼はタイトルの横から、ホームのタイル(黄色)にうつした -->
-<h1>点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-10</span></h1>
+<h1>点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-11</span></h1>
 <p>2026年7月 点検表</p>
 </header>
 <main>
@@ -324,7 +324,6 @@ const SLIDE_INTERVAL_MS = 10 * 1000;
 // また待ち受け画面を使いたいときは、下の SCREENSAVER_ON を true にする
 const SCREENSAVER_ON = false;
 const SCREENS = [
-  // "https://rie4649.github.io/shanai-keijiban/",
   "https://rie4649.github.io/denwa-irai/"
 ];
 
