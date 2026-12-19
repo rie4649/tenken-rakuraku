@@ -56,6 +56,8 @@ header{background:#0f2a4a!important}
 .tw .twb{overflow:auto;padding:0 12px 6px}
 .tw .t3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .tw .t3 div{border:1px solid rgba(125,211,252,.3);border-radius:12px;padding:6px;text-align:center}
+.tw .t3 b.pop{animation:tnp 1.2s ease-out}
+@keyframes tnp{0%{transform:scale(.8);text-shadow:none}35%{transform:scale(1.15);text-shadow:0 0 26px rgba(125,211,252,1),0 0 50px rgba(56,189,248,.7)}100%{transform:scale(1);text-shadow:0 0 12px rgba(125,211,252,.6)}}
 .tw .t3 small{font-size:12px;color:#94a3b8}.tw .t3 b{display:block;font-size:30px;line-height:1.1;color:#7dd3fc;text-shadow:0 0 12px rgba(125,211,252,.6)}.tw .t3 b span{font-size:13px;color:#64748b;text-shadow:none;font-weight:600}
 .tw .tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tw .tl{min-width:0;border-radius:10px;padding:7px 2px 6px;text-align:center;font-size:14px;font-weight:800;background:rgba(255,255,255,.04);border:1px solid #334155;color:#64748b;cursor:pointer;font-family:inherit;overflow-wrap:anywhere}
@@ -99,7 +101,7 @@ header{background:#0f2a4a!important}
 
 <header style="position:relative;">
 <!-- 版 12/15-1：電話依頼はタイトルの横から、ホームのタイル(黄色)にうつした -->
-<h1>点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-2</span></h1>
+<h1>点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-3</span></h1>
 <p>2026年7月 点検表</p>
 </header>
 <main>
@@ -175,7 +177,7 @@ header{background:#0f2a4a!important}
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore-compat.js"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 <script src="tk-common.js?v=1"></script>
-<script src="script.js?v=207"></script>
+<script src="script.js?v=208"></script>
 
 <script>
 /* ===== アプリとして追加(PWAインストール) ===== */

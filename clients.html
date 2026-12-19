@@ -10,7 +10,9 @@ body{background:#0a1628;color:#e2e8f0;padding:0;margin:0;font-family:"Hiragino S
 .wrap{max-width:780px;margin:0 auto;padding:0 12px}
 .hd{max-width:780px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;padding:16px 12px 8px}
 .hd b{font-size:24px;letter-spacing:.08em}.hd small{opacity:.55;font-size:11px;margin-left:8px;font-weight:normal;letter-spacing:0}
-.hd .n{font-size:36px;font-weight:800;color:#7dd3fc;text-shadow:0 0 12px rgba(125,211,252,.6);line-height:1}.hd .n span{font-size:13px;color:#94a3b8;text-shadow:none;margin-left:3px;font-weight:600}
+.hd .n.pop{animation:np 1.1s ease-out}
+@keyframes np{0%{text-shadow:0 0 0 rgba(125,211,252,0);transform:scale(.85)}35%{text-shadow:0 0 26px rgba(125,211,252,1),0 0 50px rgba(56,189,248,.7);transform:scale(1.12)}100%{text-shadow:0 0 12px rgba(125,211,252,.6);transform:scale(1)}}
+.hd .n{display:inline-block;transform-origin:right bottom;font-size:36px;font-weight:800;color:#7dd3fc;text-shadow:0 0 12px rgba(125,211,252,.6);line-height:1}.hd .n span{font-size:13px;color:#94a3b8;text-shadow:none;margin-left:3px;font-weight:600}
 .sub0{max-width:780px;margin:0 auto;padding:0 12px 6px;font-size:12px;color:#64748b}
 .clSearch{width:100%;font-size:17px;padding:12px;border:1px solid rgba(125,211,252,.35);border-radius:12px;box-sizing:border-box;margin:4px 0 8px;background:rgba(255,255,255,.03);color:#fff}
 .clSearch::placeholder{color:#64748b}
@@ -64,7 +66,7 @@ body.routeOpen{padding-bottom:180px}
 </head>
 <body>
 <div class="wrap"><button class="backBtn" style="margin:12px 0 0" onclick="location.href='index.html'">← ホームに戻る</button></div>
-<div class="hd"><div><b>取引先</b><small>版 12/19-3</small></div><div class="n" id="clCount">―</div></div>
+<div class="hd"><div><b>取引先</b><small>版 12/19-4</small></div><div class="n" id="clCount">―</div></div>
 <div class="sub0">登録・修正は「共通マスタ管理」アプリから</div>
 <!-- 版 12/19-1：点検ラクラクでは「契約（処分先）」の切りかえは出さない(取引先だけ) -->
 <div class="viewTabs">
@@ -144,6 +146,17 @@ return "他";
 }
 let clients=[];
 let kanaFilter="";
+/* 版 12/19-4：社数は、数字がかけ上がって光る */
+let clShown=0, clRaf=0;
+function clCountTo(n){
+ const el=document.getElementById("clCount"); if(!el)return;
+ if(n===clShown&&el.textContent.indexOf("―")<0)return;
+ const from=clShown, t0=performance.now(), ms=from===0?1100:500;
+ cancelAnimationFrame(clRaf); clShown=n;
+ el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
+ const st=t=>{const p=Math.min(1,(t-t0)/ms), e=1-Math.pow(1-p,3); el.innerHTML=Math.round(from+(n-from)*e)+"<span>社</span>"; if(p<1)clRaf=requestAnimationFrame(st);};
+ clRaf=requestAnimationFrame(st);
+}
 function drawKanaIdx(){
 const box=document.getElementById("kanaIdx");
 const labels=[""].concat(KANA_ROWS.map(function(r){return r.label;})).concat(["他"]);
@@ -187,7 +200,7 @@ if(mfOnly)list=list.filter(function(c){return mfStat(c.name)===mfOnly;});
 if(q)list=list.filter(function(c){
 return (c.name||"").includes(q)||(c.yomi||"").includes(q)||(c.tel||"").includes(q);
 });
-document.getElementById("clCount").innerHTML=list.length+"<span>社</span>";
+clCountTo(list.length);
 const box=document.getElementById("clList");
 if(!list.length){box.innerHTML='<div class="loading">該当する取引先がありません</div>';return;}
 box.innerHTML="";
