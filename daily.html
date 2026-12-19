@@ -28,7 +28,7 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 </style>
 </head>
 <body>
-<header><h1>🚛 日常点検表<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/16-1</span></h1></header>
+<header><h1>🚛 日常点検表<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-1</span></h1></header>
 <button class="backBtn" onclick="history.back()">← 戻る</button>
 <div class="box">
 <div id="loadedNote" class="loadedNote">📋 すでに保存されている内容を表示しています。修正したら下の「保存する」を押してください。</div>
@@ -62,11 +62,35 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 <b style="font-size:22px;">備考</b>
 <textarea id="memo" rows="5" placeholder="異常内容・気づいたことを入力"></textarea>
 </div>
-<!-- 版 12/12-10：今週のひとこと周知(ISO管理の isoSettings/weekNote)。保存すると「伝わった」が isoNoteSeen に残る -->
-<div id="weekNoteBox" style="display:none;background:#fff8e1;border:3px solid #f9a825;border-radius:16px;padding:14px 16px;margin:0 0 14px;">
-<div style="font-size:15px;font-weight:bold;color:#8d6e63;margin-bottom:4px;">今週のひとこと</div>
-<div id="weekNoteText" style="font-size:21px;font-weight:bold;color:#5d4037;line-height:1.6;"></div>
-<a id="weekNoteLink" href="#" target="_blank" rel="noopener" style="display:none;font-size:15px;color:#1565c0;margin-top:6px;">よその事例を見る</a>
+<!-- 版 12/19-1：「今週のひとこと」を関根レーダーの札にする(二段・下の段が流れる)。気象庁・道路・長野県警・警察庁・国土交通省・運輸局の知らせから1件だけ。
+     ない日は今までの季節の安全のひとこと。保存すると「伝わった」が isoNoteSeen に残る(今までどおり) -->
+<style>
+.rdc{display:none;border-radius:14px;overflow:hidden;margin:0 0 14px;border:1px solid #12304f;background:#030c1a;color:#fff;font-family:"Hiragino Kaku Gothic ProN","BIZ UDPGothic","Meiryo",sans-serif}
+.rdc.g{border:2px solid #d4a017;box-shadow:0 0 14px #d4a01766}
+.rdBar{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;background:linear-gradient(90deg,#0b2a55,#030c1a 70%);border-bottom:1px solid #1e3a5f;position:relative;overflow:hidden}
+.rdc.g .rdBar{background:linear-gradient(90deg,#5b4510,#1f1704 70%);border-color:#5b4510}
+.rdBar b{font-size:15px;letter-spacing:.12em;color:#e0f2fe;position:relative}.rdc.g .rdBar b{color:#fde68a}
+.rdDot{width:9px;height:9px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;flex:none;animation:rdBl 1.4s infinite;position:relative}
+.rdc.g .rdDot{background:#facc15;box-shadow:0 0 8px #facc15}
+@keyframes rdBl{50%{opacity:.3}}
+.rdK{font-size:12px;font-weight:bold;letter-spacing:.2em;color:#030c1a;background:#38bdf8;border-radius:3px;padding:1px 6px;white-space:nowrap;position:relative}
+.rdc.g .rdK{background:#facc15}
+.rdWarn{display:none;font-size:12px;font-weight:bold;letter-spacing:.1em;color:#030c1a;background:#facc15;border-radius:3px;padding:1px 6px;white-space:nowrap;position:relative}
+.rdc.g .rdWarn{display:inline-block}
+.rdTm{margin-left:auto;font-family:Menlo,Consolas,monospace;font-size:13px;color:#7dd3fc;white-space:nowrap;position:relative}.rdc.g .rdTm{color:#facc15}
+.rdScan{position:absolute;top:0;bottom:0;left:-80px;width:80px;background:linear-gradient(90deg,transparent,#7dd3fc44,transparent);animation:rdSc 3.2s linear infinite}
+.rdc.g .rdScan{background:linear-gradient(90deg,transparent,#facc1555,transparent)}
+@keyframes rdSc{to{left:100%}}
+.rdMs{display:block;height:46px;position:relative;overflow:hidden;color:#fff;text-decoration:none}
+.rdMv{position:absolute;left:0;top:0;height:100%;display:flex;align-items:center;white-space:nowrap;font-size:20px;font-weight:bold;animation:rdMv 20s linear infinite}
+.rdMv span{margin-right:70px}
+.rdMv small{font-size:13px;color:#7dd3fc;margin:0 8px 0 4px}.rdc.g .rdMv small{color:#facc15}
+@keyframes rdMv{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.rdMv,.rdScan,.rdDot{animation:none}}
+</style>
+<div id="weekNoteBox" class="rdc">
+<div class="rdBar"><div class="rdScan"></div><span class="rdDot"></span><b>関根レーダー</b><span class="rdK">巡回報告</span><span class="rdWarn">⚠ 要警戒</span><span class="rdTm" id="rdTm"></span></div>
+<a class="rdMs" id="weekNoteLink" target="_blank" rel="noopener"><div class="rdMv" id="weekNoteText"></div></a>
 </div>
 <button class="saveBtn" onclick="saveDaily()">💾 保存する</button>
 
@@ -354,22 +378,60 @@ function wnPick(doc,week){
 }
 function showWeekNote(x){
  if(!x||!x.text)return; weekNoteNow=x;
- document.getElementById("weekNoteText").textContent=x.text;
- const a=document.getElementById("weekNoteLink");
- if(x.link&&/^https:\/\//.test(x.link)){a.href=x.link;a.textContent="よその事例を見る："+(x.linkT||"職場のあんぜんサイト");a.style.display="block";}
- document.getElementById("weekNoteBox").style.display="block";
+ const box=document.getElementById("weekNoteBox"), mv=document.getElementById("weekNoteText"), a=document.getElementById("weekNoteLink");
+ const one='<span>'+(x.icon||"🦺")+'<small>'+escRd(x.from||"安全のひとこと")+'</small>'+escRd(x.text)+'</span>';
+ mv.innerHTML=one+one;
+ mv.style.animationDuration=Math.max(10,Math.round(String(x.text).length*0.32+6))+"s";   // 長い文はゆっくり
+ document.getElementById("rdTm").textContent=x.tm||"";
+ box.classList.toggle("g",!!x.hi);
+ if(x.link&&/^https:\/\//.test(x.link)){a.href=x.link;}else{a.removeAttribute("href");}
+ box.style.display="block";
+}
+function escRd(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function rdCsv(t){const out=[],row=[];let f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];
+ if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++;}else q=false;}else f+=c;}
+ else if(c==='"')q=true;else if(c===","){row.push(f);f="";}else if(c==="\n"){row.push(f);f="";out.push(row.splice(0));}else if(c!=="\r")f+=c;}
+ if(f||row.length){row.push(f);out.push(row.splice(0));}return out;}
+/* 関根レーダーの表から、運転・現場に関係する1件をえらぶ(版 12/19-1)
+   順番：①「大事」の印 → ②天気の警報・道路 → ③警察 → ④国土交通省・運輸局。同じなら新しいほう。7日より古いものは出さない */
+function rdPick(csvText,hide){
+ const A=rdCsv(csvText),H=A.shift()||[],ix=function(n){return H.indexOf(n);},col=function(r,n){return ix(n)>=0?(r[ix(n)]||""):"";};
+ const toD=function(v){const m=String(v||"").match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/);return m?new Date(+m[1],m[2]-1,+m[3]):null;};
+ const L=[];
+ A.forEach(function(r){
+  const key=col(r,"見分け"),from=col(r,"どこから"),kind=col(r,"種類"),title=col(r,"件名"),day=toD(col(r,"見つけた日"));
+  if(!key||!title||(hide&&hide[key])||!day||(Date.now()-day)/864e5>7)return;
+  let g=0,icon="";
+  if(/気象庁/.test(from)||/天気/.test(kind)){g=2;icon="⛅";}
+  else if(/災害・道路|道路/.test(kind)||/道路/.test(from)){g=2;icon="🚧";}
+  else if(/長野県警|警察庁/.test(from)){g=3;icon="🚓";}
+  else if(/国土交通省|運輸局/.test(from)){g=4;icon="🚚";}
+  else return;
+  const hi=col(r,"大事")==="○";
+  L.push({key:key,g:hi?1:g,hi:hi,icon:icon,from:from||(icon==="🚧"?"道路":""),text:title.slice(0,80),link:col(r,"リンク"),day:day});
+ });
+ L.sort(function(p,q){return p.g-q.g||q.day-p.day;});
+ const x=L[0];if(!x)return null;
+ return {id:"rd_"+x.key,cat:"関根レーダー",text:x.text,link:x.link,from:x.from,icon:x.icon,hi:x.hi,tm:(x.day.getMonth()+1)+"/"+x.day.getDate()+" 05:00"};
 }
 function loadWeekNote(){
  // 読み込みは1日に1回だけ(同じ日は、この端末に覚えたものを使う)
- const ck="weekNote_"+key();
+ const ck="rdNote_"+key();
  try{const c=localStorage.getItem(ck);if(c){showWeekNote(JSON.parse(c));return;}}catch(e){}
  if(!sekineApp||!firebase.firestore)return;
- sekineApp.firestore().collection("isoSettings").doc("weekNote").get().then(function(d){
-  if(!d.exists)return; const x=wnPick(d.data(),wnWeek()); if(!x)return;
-  const v={id:x.id||"",cat:x.cat||"",text:x.text,link:x.link||"",linkT:x.linkT||""};
-  try{localStorage.setItem(ck,JSON.stringify(v));}catch(e){}
-  showWeekNote(v);
- }).catch(function(){});
+ const fs=sekineApp.firestore(), keep=function(v){try{localStorage.setItem(ck,JSON.stringify(v));}catch(e){} showWeekNote(v);};
+ const season=function(){   // 関根レーダーに出す知らせがない日は、今までの季節の安全のひとこと(関根レーダーから入れたものは出さない)
+  return fs.collection("isoSettings").doc("weekNote").get().then(function(d){
+   if(!d.exists)return; const doc=d.data()||{}, pins={};
+   Object.keys(doc.pins||{}).forEach(function(w){const p=doc.pins[w];if(p&&!/^r_/.test(p.src||""))pins[w]=p;});
+   const x=wnPick({pins:pins,items:doc.items},wnWeek()); if(!x)return;
+   keep({id:x.id||"",cat:x.cat||"",text:x.text,link:x.link||"",from:"安全のひとこと",icon:"🦺",tm:(new Date().getMonth()+1)+"/"+new Date().getDate()});
+  });
+ };
+ fs.collection("isoSettings").doc("radar").get().then(function(d){
+  const v=d.exists?d.data():{}; if(!v.csv)return season();
+  return fetch(v.csv,{cache:"no-store"}).then(function(r){return r.text();}).then(function(t){const x=rdPick(t,v.hide||{}); return x?keep(x):season();});
+ }).catch(function(){try{season();}catch(e){}});
 }
 function noteSeen(staff){
  // 保存を押した人に「今週のひとこと」が伝わった記録を1件だけ残す(同じ週・同じ人は1回)

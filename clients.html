@@ -59,11 +59,12 @@ body.routeOpen{padding-bottom:180px}
 </head>
 <body>
 <header>
-<h1>🏢 取引先<span style="font-size:11px;font-weight:normal;opacity:.7;margin-left:8px;">版 12/10-1</span></h1>
+<h1>🏢 取引先<span style="font-size:11px;font-weight:normal;opacity:.7;margin-left:8px;">版 12/19-1</span></h1>
 <p>登録・修正は「共通マスタ管理」アプリから</p>
 </header>
 <button class="backBtn" onclick="location.href='index.html'">← 戻る</button>
-<div class="viewTabs">
+<!-- 版 12/19-1：点検ラクラクでは「契約（処分先）」の切りかえは出さない(取引先だけ) -->
+<div class="viewTabs" style="display:none">
 <button class="viewTab active" id="viewTabClients" onclick="switchView('clients')">🏢 取引先</button>
 <button class="viewTab" id="viewTabContracts" onclick="switchView('contracts')">📋 契約（処分先）</button>
 </div>
@@ -473,7 +474,7 @@ document.addEventListener("DOMContentLoaded",function(){
 drawKanaIdx();
 loadClientsData();
 loadMf();
-if(location.hash==="#contracts")switchView("contracts");
+/* 版 12/19-1：処分先の画面は開かない */
 });
 document.addEventListener("visibilitychange",function(){
 if(document.visibilityState==="visible"){
