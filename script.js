@@ -630,7 +630,7 @@ function hmStep(id,n,pre,suf){
 }
 let homeOld=0;
 function loadHomeNumbers(){
- // 直っていない不具合（未対応・検討中）。7日以上たったものも数える
+ // 不具合報告の未対応・検討中（対応済・対応不可は数えない）。7日以上たったものも数える
  tenkenDB.ref("reports").once("value").then(function(s){
   const all=s.val()||{}; let n=0, o=0;
   Object.keys(all).forEach(function(k){const r=all[k]||{}; if(r.status==="未対応"||r.status==="検討中"||(!r.status)){n++; const t=r.createdAt||0; if(t&&(Date.now()-t)/864e5>=7)o++;}});
@@ -648,7 +648,7 @@ const rotDays=function(ds){const t=new Date(String(ds).replace(/\//g,"-")+"T00:0
 function rotCache(k,ms,v){try{if(v!==undefined){localStorage.setItem(k,JSON.stringify({at:Date.now(),v:v}));return v;} const c=JSON.parse(localStorage.getItem(k)||"null"); return c&&Date.now()-c.at<ms?c.v:undefined;}catch(e){return undefined;}}
 function rotBuild(){
  const L=[];
- if(homeReports!=null&&homeReports>0)L.push({t:"直っていない不具合",n:homeReports,u:"件",c:"o",s:homeOld?"7日以上たった "+homeOld+"件":"",go:"report-list.html?v=2"});
+ if(homeReports!=null&&homeReports>0)L.push({t:"不具合報告　未対応",n:homeReports,u:"件",c:"o",s:homeOld?"7日以上たった "+homeOld+"件":"",go:"report-list.html?v=2"});
  try{ const m=(window.TKC&&TKC.cached&&TKC.cached())||{}, sh=m.shaken||{}; let best=null;
   Object.keys(sh).forEach(function(v){const d=rotDays(sh[v]); if(d>=0&&d<=60&&(!best||d<best.d))best={v:v,d:d,ds:sh[v]};});
   if(best)L.push({t:"車検が近い",x:best.v,c:"y",s:rotMd(best.ds)+"　あと"+best.d+"日",go:"board.html"});
@@ -660,7 +660,7 @@ function rotBuild(){
  ROT.list=L;
  const dots=document.getElementById("rDots"); if(dots)dots.innerHTML=L.length>1?L.map(function(_,i){return "<i"+(i===ROT.i?" class='on'":"")+"></i>";}).join(""):"";
  if(ROT.i<0&&L.length){ROT.i=0;rotShow(true);clearInterval(ROT.t);ROT.t=setInterval(rotNext,4000);}
- else if(!L.length){const b=document.getElementById("rsBox"); if(b&&homeReports!=null)b.innerHTML="<small>直っていない不具合</small><b>0<span>件</span></b>";}
+ else if(!L.length){const b=document.getElementById("rsBox"); if(b&&homeReports!=null)b.innerHTML="<small>不具合報告　未対応</small><b>0<span>件</span></b>";}
 }
 function rotShow(first){
  const L=ROT.list, x=L[ROT.i]; if(!x)return;
@@ -668,6 +668,7 @@ function rotShow(first){
  const put=function(){
   box.className="rs"; void box.offsetWidth;
   box.innerHTML="<small>"+rotEsc(x.t)+"</small>"+(x.n!=null?"<b class='"+x.c+"'>"+(x.pre?"<span style='font-size:15px'>"+rotEsc(x.pre)+"</span>":"")+"<span id='rsN' style='font-size:inherit;color:inherit'>0</span><span>"+x.u+"</span></b>":"<b class='"+x.c+(x.tx?" tx":"")+"'>"+rotEsc(x.x)+"</b>")+(x.s?"<em>"+rotEsc(x.s)+"</em>":"");
+  ROT.shown=x;   /* 版 12/19-9：いま画面に出ている札を覚える(押したらその画面へ) */
   document.querySelectorAll("#rDots i").forEach(function(d,i){d.className=i===ROT.i?"on":"";});
   if(x.n!=null){ const el=document.getElementById("rsN"); let v=0; const n=x.n, gap=Math.max(30,Math.min(150,1300/n)), st=Math.max(1,Math.round(n/(1300/gap)));
    const tk=function(){ if(!el.isConnected)return; v=Math.min(n,v+st); el.textContent=v; el.classList.remove("hmtk"); void el.offsetWidth; el.classList.add("hmtk"); if(v<n)setTimeout(tk,gap); else {el.classList.remove("hmtk"); void el.offsetWidth; el.classList.add("hmpop");} };
@@ -677,7 +678,7 @@ function rotShow(first){
  box.classList.add("out"); setTimeout(put,330);
 }
 function rotNext(){ if(ROT.list.length<2){ if(ROT.list.length===1&&ROT.i!==0){ROT.i=0;rotShow();} return; } ROT.i=(ROT.i+1)%ROT.list.length; rotShow(); }
-function hRotGo(){ const x=ROT.list[ROT.i]; location.href=x?x.go:"report-list.html?v=2"; }
+function hRotGo(){ const x=ROT.shown||ROT.list[ROT.i]; location.href=x?x.go:"report-list.html?v=2"; }
 function rotLoad(){
  const today=rotYmd(new Date());
  let fs=null; try{ fs=firebase.app("sekine").firestore(); }catch(e){}

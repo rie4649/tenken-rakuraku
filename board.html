@@ -18,10 +18,11 @@ body{margin:0;background:#0a1628;font-family:"Hiragino Sans","Noto Sans JP",Aria
 @keyframes gl{50%{box-shadow:0 0 22px rgba(34,197,94,.6)}}
 .err{color:#fca5a5}
 .back{margin-top:16px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:10px;padding:10px 16px;font-size:15px}
-</style></head><body>
+</style><style>.topHome{display:inline-block;margin:0 0 10px;background:none;border:1px solid #334155;color:#cbd5e1;border-radius:10px;padding:7px 14px;font-size:14px;font-weight:bold;font-family:inherit;cursor:pointer}@media print{.topHome{display:none}}</style></head><body>
 <div class="w">
-<div class="hd"><div><b id="ttl">出発ボード</b><small>版 12/16-3</small></div><span id="when">読み込み中…</span></div>
-<div class="big3"><div><small>本日点検済</small><b id="nDone">―</b></div><div class="all"><small>全部の車</small><b id="nAll">―</b></div><div class="go" onclick="location.href='report-list.html?v=2'" role="button" tabindex="0"><small>直っていない不具合</small><b id="nBad">―</b><i>一覧を見る ›</i></div></div>
+<button class="topHome" onclick="location.href='index.html'">← ホームに戻る</button>
+<div class="hd"><div><b id="ttl">出発ボード</b><small>版 12/19-1</small></div><span id="when">読み込み中…</span></div>
+<div class="big3"><div><small>本日点検済</small><b id="nDone">―</b></div><div class="all"><small>全部の車</small><b id="nAll">―</b></div><div class="go" onclick="location.href='report-list.html?v=2'" role="button" tabindex="0"><small>不具合 未対応</small><b id="nBad">―</b><i>一覧を見る ›</i></div></div>
 <div class="trk" id="trk"></div>
 <button class="back" onclick="location.href='index.html'">← ホームに戻る</button>
 </div>

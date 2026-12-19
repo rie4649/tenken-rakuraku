@@ -14,10 +14,11 @@ header{background:#0f2a4a;color:#fff;padding:16px}header b{font-size:22px}header
 .tl div{position:relative;padding:6px 0;font-size:15px;line-height:1.5}.tl div:before{content:"";position:absolute;left:-17px;top:12px;width:10px;height:10px;border-radius:50%;background:#1565c0}
 .tl div.r:before{background:#dc2626}.tl div.g:before{background:#15803d}.tl small{color:#64748b;margin-right:6px}
 .back{display:block;width:100%;margin:16px 0;padding:14px;border:none;border-radius:12px;background:#555;color:#fff;font-size:18px;font-weight:bold}
-</style></head><body>
-<header><b id="ttl">🚚 車のカルテ</b><small>この車の1年・版 12/16-1</small></header>
+</style><style>.topHome{display:inline-block;margin:10px 12px 0;background:#fff;border:1px solid #cbd5e1;color:#334155;border-radius:10px;padding:8px 14px;font-size:15px;font-weight:bold;font-family:inherit;cursor:pointer}@media print{.topHome{display:none}}</style></head><body>
+<button class="topHome" onclick="location.href='index.html'">← ホームに戻る</button>
+<header><b id="ttl">🚚 車のカルテ</b><small>この車の1年・版 12/19-1</small></header>
 <div class="w">
-<div class="cd"><div class="k3"><div><small>車検まで</small><b id="kShaken">―</b></div><div><small>今月の点検率</small><b id="kRate">―</b></div><div><small>直っていない</small><b id="kBad">―</b></div></div></div>
+<div class="cd"><div class="k3"><div><small>車検まで</small><b id="kShaken">―</b></div><div><small>今月の点検率</small><b id="kRate">―</b></div><div><small>不具合 未対応</small><b id="kBad">―</b></div></div></div>
 <div class="cd"><h3>この車の1年</h3><div class="tl" id="tl">読み込み中…</div></div>
 <button class="back" onclick="history.back()">← もどる</button>
 </div>
@@ -48,7 +49,7 @@ Promise.all([TKC.master().catch(()=>TKC.cached()),db.ref("reports").once("value"
  document.getElementById("kRate").innerHTML=c&&c.rate!=null?"<span class='"+(c.rate>=100?"ok":"")+"' style='font-size:26px'>"+c.rate+"</span><span>%</span>":"―";
  let bad=0;
  Object.keys(rep).forEach(function(k){const x=rep[k]||{}; if(x.vehicle!==V||x.status==="取消")return;
-  const open=x.status!=="対応済"; if(open)bad++;
+  const open=x.status!=="対応済"&&x.status!=="対応不可";   /* 版 12/19-1：対応不可は数えない */ if(open)bad++;
   ev.push({ds:d2(x.date),c:"r",t:"不具合："+E(String(x.content||"").slice(0,40))+(x.photo?" 📷":"")+(open?"（"+E(x.status||"未対応")+"）":"")});
   if(!open&&x.fixDate)ev.push({ds:d2(x.fixDate),c:"g",t:"直った"+(x.fixHow?"："+E(String(x.fixHow).slice(0,30)):"")});
  });

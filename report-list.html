@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>不具合報告一覧</title>
+<title>不具合報告</title>
 <link rel="stylesheet" href="style.css?v=112">
 <style>
 /* 版 12/19-1：出発ボードの見た目（紺と水色。赤は7日以上たったものだけ。絵文字なし） */
@@ -11,13 +11,17 @@ body{margin:0;background:#0a1628;color:#e2e8f0;padding-bottom:60px;font-family:"
 .w{max-width:780px;margin:0 auto;padding:14px 12px}
 .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-bottom:10px}
 .hd b{font-size:24px;letter-spacing:.08em}.hd small{opacity:.55;font-size:11px;margin-left:8px;font-weight:normal;letter-spacing:0;white-space:nowrap}@media(max-width:420px){.hd b{font-size:21px;letter-spacing:.04em}}.hd span{color:#7dd3fc;font-size:13px;white-space:nowrap}
-.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
-.big3 button{border:1px solid rgba(125,211,252,.3);border-radius:12px;padding:6px;text-align:center;background:transparent;color:inherit;font-family:inherit;cursor:pointer}
-.big3 small{font-size:12px;color:#94a3b8}.big3 b{display:block;font-size:32px;line-height:1.1;color:#7dd3fc;text-shadow:0 0 12px rgba(125,211,252,.6)}
+.big3{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+.big3 button{border:1px solid rgba(125,211,252,.3);border-radius:10px;padding:5px 2px;text-align:center;background:transparent;color:inherit;font-family:inherit;cursor:pointer}
+.big3 small{font-size:11.5px;color:#94a3b8;white-space:nowrap}.big3 b{display:block;font-size:23px;line-height:1.2;font-variant-numeric:tabular-nums;color:#7dd3fc;text-shadow:0 0 12px rgba(125,211,252,.6)}
 .big3 .red b{color:#f87171;text-shadow:0 0 12px rgba(248,113,113,.55)}
 .big3 button.on{border-color:#7dd3fc;background:rgba(125,211,252,.1)}
+.big3 .gr b{color:#cbd5e1;text-shadow:none}
+/* 版 12/19-2：上にホームに戻る・対応不可(うすい点線) */
+.topb{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.topb button{background:none;border:1px solid #334155;color:#cbd5e1;border-radius:10px;padding:7px 14px;font-size:14px;font-weight:bold;font-family:inherit;cursor:pointer}.topb span{font-size:11px;color:#475569}
+.ln.ng{opacity:.55;border-style:dashed}.stBtns button.ngb.on{background:#94a3b8;border-color:#94a3b8}
 .filterBar{display:flex;gap:6px;margin-bottom:10px}
-.filterBar button{flex:1;text-align:center;border-radius:999px;padding:7px 0;font-size:13.5px;font-weight:bold;border:1px solid #334155;color:#94a3b8;background:transparent;font-family:inherit}
+.filterBar button{flex:1;text-align:center;border-radius:999px;padding:7px 0;font-size:13px;white-space:nowrap;font-weight:bold;border:1px solid #334155;color:#94a3b8;background:transparent;font-family:inherit}
 .filterBar button.active{border-color:#7dd3fc;color:#e0f2fe}
 .ln{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;border-radius:10px;padding:10px;margin-bottom:6px;border:1px solid #1e3a5f;background:rgba(255,255,255,.02);cursor:pointer}
 .ln.old{border-color:#7f1d1d}
@@ -28,13 +32,13 @@ body{margin:0;background:#0a1628;color:#e2e8f0;padding-bottom:60px;font-family:"
 .ln.done{opacity:.55}
 .op{border:1px solid #7dd3fc;border-radius:12px;padding:12px;margin-bottom:6px;box-shadow:0 0 12px rgba(125,211,252,.25)}
 .op.old .ag{color:#f87171}
-.op .tp{display:flex;align-items:baseline;gap:8px;cursor:pointer}.op .vh{font-size:19px;font-weight:900;color:#fff}.op .tp span.s{font-size:12px;color:#94a3b8}.op .ag{margin-left:auto}
-.reportBody{font-size:17px;font-weight:bold;margin:8px 0 6px;white-space:pre-wrap;line-height:1.55;color:#f1f5f9}
+.op .tp{display:flex;align-items:baseline;gap:8px;cursor:pointer}.op .vh{font-size:17px;font-weight:900;color:#fff}.op .tp span.s{font-size:12px;color:#94a3b8}.op .ag{margin-left:auto}
+.reportBody{font-size:15px;font-weight:normal;margin:8px 0 6px;white-space:pre-wrap;line-height:1.55;color:#f1f5f9}
 .mt{font-size:13px;color:#94a3b8}
 .picBtn{margin-left:8px;background:none;border:none;border-bottom:1px solid #7dd3fc;color:#7dd3fc;font-size:13px;padding:0;font-family:inherit}
 .picImg{display:block;max-width:100%;border-radius:10px;margin:8px 0}
-.stBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
-.stBtns button{text-align:center;border-radius:10px;padding:11px 0;font-size:15px;font-weight:800;border:1px solid #334155;color:#94a3b8;background:transparent;font-family:inherit}
+.stBtns{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-top:10px}
+.stBtns button{text-align:center;border-radius:10px;padding:11px 0;font-size:14px;font-weight:800;border:1px solid #334155;color:#94a3b8;background:transparent;font-family:inherit}
 .stBtns button.on{border-color:#7dd3fc;color:#0a1628;background:#7dd3fc}
 .fixBox{margin-top:10px;padding:12px;border-radius:12px;border:1px solid #7dd3fc;background:rgba(125,211,252,.06)}
 .fixBox label{font-size:14px;font-weight:bold;color:#e0f2fe}
@@ -50,15 +54,18 @@ body{margin:0;background:#0a1628;color:#e2e8f0;padding-bottom:60px;font-family:"
 </head>
 <body>
 <div class="w">
-<div class="hd"><div><b>直っていない不具合</b><small>版 12/19-1</small></div><span id="today"></span></div>
+<div class="topb"><button onclick="location.href='index.html'">← ホームに戻る</button><span>版 12/19-2</span></div>
+<div class="hd"><div><b>不具合報告</b></div><span id="today"></span></div>
 <div class="big3">
 <button id="bigOpen" onclick="setFilter('未対応')"><small>未対応</small><b id="nOpen">―</b></button>
 <button id="bigKen" onclick="setFilter('検討中')"><small>検討中</small><b id="nKen">―</b></button>
-<button id="bigOld" class="red" onclick="setFilter('old')"><small>7日以上たった</small><b id="nOld">―</b></button>
+<button id="bigOld" class="red" onclick="setFilter('old')"><small>7日以上</small><b id="nOld">―</b></button>
+<button id="bigMon" class="gr" onclick="setFilter('対応済')"><small>今月直した</small><b id="nMon">―</b></button>
 </div>
 <div class="filterBar">
-<button id="filterOpen" class="active" onclick="setFilter('open')">まだ直していない</button>
+<button id="filterOpen" class="active" onclick="setFilter('open')">未処理</button>
 <button id="filterDone" onclick="setFilter('対応済')">対応済</button>
+<button id="filterNg" onclick="setFilter('対応不可')">対応不可</button>
 <button id="filterAll" onclick="setFilter('all')">すべて</button>
 </div>
 <div id="reportList"></div>
@@ -87,7 +94,8 @@ let currentFilter="open";
 let fixOpen="";   // 「対応済」を押して、どう直したかを書いている報告のid
 /* 状況は3つ：未対応・検討中・対応済。対応済にしても消さずに残す(ISO管理の「車両不具合・修理記録」に毎月まとめるため)
    間違えて報告したものは status:"取消" にして一覧から隠す(ISO管理からも消える) */
-const STS=["未対応","検討中","対応済"];
+const STS=["未対応","検討中","対応済","対応不可"];   /* 版 12/19-2：対応不可を足した(直さないと決めたもの。理由はいらない) */
+const CLOSED=function(r){return r.status==="対応済"||r.status==="対応不可";};
 const pad2=n=>String(n).padStart(2,"0");
 function todayStr(){const d=new Date();return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();}
 
@@ -96,6 +104,7 @@ if(currentFilter===f&&(f==="未対応"||f==="検討中"||f==="old"))f="open";   
 currentFilter=f; openId="";
 document.getElementById("filterOpen").classList.toggle("active",f==="open");
 document.getElementById("filterDone").classList.toggle("active",f==="対応済");
+document.getElementById("filterNg").classList.toggle("active",f==="対応不可");
 document.getElementById("filterAll").classList.toggle("active",f==="all");
 document.getElementById("bigOpen").classList.toggle("on",f==="未対応");
 document.getElementById("bigKen").classList.toggle("on",f==="検討中");
@@ -122,36 +131,42 @@ if(!confirm("間違えて報告したものだけ消してください。\n（�
 db.ref("reports/"+id).update({status:"取消",statusAt:Date.now()}).then(loadReports).catch(fail);
 }
 
+/* 版 12/19-2：数は 0,1,2,3…と1つずつ数えあがる(はじめて開いたときだけ) */
+const NUMV={};
+function upNum(id,n){const el=document.getElementById(id);if(!el)return;let v=NUMV[id];if(v==null){v=0;}NUMV[id]=n;if(v===n){el.textContent=n;return;}
+ const gap=Math.max(40,Math.min(130,1300/Math.max(1,Math.abs(n-v))));(function st(){v+=(n>v?1:-1);el.textContent=v;if(v!==n&&NUMV[id]===n)setTimeout(st,gap);})();}
 function escapeHtml(str){
 return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 }
 
 function render(){
 const list=document.getElementById("reportList");
-const live=allReports.filter(function(r){return r.status!=="取消";}), opens=live.filter(function(r){return r.status!=="対応済";});
+const live=allReports.filter(function(r){return r.status!=="取消";}), opens=live.filter(function(r){return !CLOSED(r);});
 const isOld=function(r){const a=ageDays(r);return a!=null&&a>=7;};
-document.getElementById("nOpen").textContent=opens.filter(function(r){return (r.status||"未対応")==="未対応";}).length;
-document.getElementById("nKen").textContent=opens.filter(function(r){return r.status==="検討中";}).length;
-document.getElementById("nOld").textContent=opens.filter(isOld).length;
+const ym=new Date().getFullYear()+"/"+(new Date().getMonth()+1)+"/", dm=new Date(); dm.setDate(1); dm.setHours(0,0,0,0);
+upNum("nOpen",opens.filter(function(r){return (r.status||"未対応")==="未対応";}).length);
+upNum("nKen",opens.filter(function(r){return r.status==="検討中";}).length);
+upNum("nOld",opens.filter(isOld).length);
+upNum("nMon",live.filter(function(r){return r.status==="対応済"&&(String(r.fixDate||"").indexOf(ym)===0||(!r.fixDate&&(r.statusAt||0)>=dm.getTime()));}).length);
 let items=live;
 if(currentFilter==="open")items=opens;
 else if(currentFilter==="old")items=opens.filter(isOld);
 else if(currentFilter==="未対応")items=opens.filter(function(r){return (r.status||"未対応")==="未対応";});
 else if(currentFilter!=="all")items=live.filter(function(r){return r.status===currentFilter;});
-if(currentFilter!=="all"&&currentFilter!=="対応済")items=items.slice().sort(function(a,b){return (ageDays(b)||0)-(ageDays(a)||0)||(a.createdAt||0)-(b.createdAt||0);});   // 直していないものは古いほど上
-if(!items.length){list.innerHTML="<div class='empty'>"+(currentFilter==="対応済"||currentFilter==="all"?"報告はありません":"まだ直していない報告はありません")+"</div>";return;}
+if(currentFilter!=="all"&&currentFilter!=="対応済"&&currentFilter!=="対応不可")items=items.slice().sort(function(a,b){return (ageDays(b)||0)-(ageDays(a)||0)||(a.createdAt||0)-(b.createdAt||0);});   // 直していないものは古いほど上
+if(!items.length){list.innerHTML="<div class='empty'>"+(currentFilter==="対応済"||currentFilter==="対応不可"||currentFilter==="all"?"報告はありません":"未処理の報告はありません")+"</div>";return;}
 list.innerHTML=items.map(function(r){
-const st=STS.indexOf(r.status)>=0?r.status:"未対応", age=ageDays(r), old=st!=="対応済"&&age!=null&&age>=7, id=r.id;
-const agTxt=st==="対応済"?"対応済":(age!=null?age+"日":"");
+const st=STS.indexOf(r.status)>=0?r.status:"未対応", age=ageDays(r), cl=st==="対応済"||st==="対応不可", old=!cl&&age!=null&&age>=7, id=r.id;
+const agTxt=st==="対応済"?"対応済":st==="対応不可"?"不可":(age!=null?age+"日":"");
 if(openId!==id){
- return "<div class='ln"+(old?" old":"")+(st==="対応済"?" done":"")+"' onclick='toggleOpen(\""+id+"\")'><div class='vh'>"+escapeHtml(r.vehicle||"")+"</div><div style='min-width:0'><div class='tx'>"+escapeHtml(r.content||"")+"</div><small>"+st+"　"+escapeHtml(r.date||"")+"　"+escapeHtml(r.staff||"-")+(r.photo?"　写真あり":"")+"</small></div><span class='ag'>"+agTxt+"</span></div>";
+ return "<div class='ln"+(old?" old":"")+(st==="対応済"?" done":"")+(st==="対応不可"?" ng":"")+"' onclick='toggleOpen(\""+id+"\")'><div class='vh'>"+escapeHtml(r.vehicle||"")+"</div><div style='min-width:0'><div class='tx'>"+escapeHtml(r.content||"")+"</div><small>"+st+"　"+escapeHtml(r.date||"")+"　"+escapeHtml(r.staff||"-")+(r.photo?"　写真あり":"")+"</small></div><span class='ag'>"+agTxt+"</span></div>";
 }
-return "<div class='op"+(old?" old":"")+"'><div class='tp' onclick='toggleOpen(\""+id+"\")'><span class='vh'>"+escapeHtml(r.vehicle||"")+"</span><span class='s'>"+st+"</span><span class='ag'>"+(st==="対応済"?"対応済":(age!=null?age+"日たっている":""))+"</span></div>"+
+return "<div class='op"+(old?" old":"")+"'><div class='tp' onclick='toggleOpen(\""+id+"\")'><span class='vh'>"+escapeHtml(r.vehicle||"")+"</span><span class='s'>"+st+"</span><span class='ag'>"+(st==="対応済"?"対応済":st==="対応不可"?"対応不可":(age!=null?age+"日たっている":""))+"</span></div>"+
  "<div class='reportBody'>"+escapeHtml(r.content||"")+"</div>"+
  "<div class='mt'>"+escapeHtml(r.date||"")+"　"+escapeHtml(r.staff||"-")+(r.photo?"<button class='picBtn' onclick='showPic(\""+id+"\")'>写真を見る</button>":"")+"</div>"+
  (r.photo?"<div id='pic_"+id+"'></div>":"")+
  (st==="対応済"?"<div class='fixInfo'>"+escapeHtml(r.fixDate||"")+" 対応済"+(r.fixHow?"　どう直した：<b>"+escapeHtml(r.fixHow)+"</b>":"")+"</div>":"")+
- "<div class='stBtns'>"+STS.map(function(b){return "<button class='"+(b===st?"on":"")+"' onclick='setStatus(\""+id+"\",\""+b+"\")'>"+b+"</button>";}).join("")+"</div>"+
+ "<div class='stBtns'>"+STS.map(function(b){return "<button class='"+(b===st?"on":"")+(b==="対応不可"?" ngb":"")+"' onclick='setStatus(\""+id+"\",\""+b+"\")'>"+b+"</button>";}).join("")+"</div>"+
  (fixOpen===id?"<div class='fixBox'><label for='fixHow_"+id+"'>どう直した？（書かなくてもOK）</label><input id='fixHow_"+id+"' placeholder='例：部品交換、○○自動車で修理' value='"+escapeHtml(r.fixHow||"")+"'>"+
   "<div class='row'><button onclick='cancelFix()'>やめる</button><button class='go' onclick='saveFix(\""+id+"\")'>対応済にする</button></div></div>":"")+
  "<button class='delLink' onclick='delReport(\""+id+"\")'>間違えて報告したので消す</button></div>";

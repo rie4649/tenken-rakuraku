@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>引き取りの依頼</title>
-<!-- 版 12/18-1：点検ラクラクの中の「電話依頼」のページを、引き取りの依頼の表だけにした（案A）。
-     ・電話依頼(phoneRequests)のうち「引き取り希望」があるものだけ。「電話欲しい」だけの依頼は出さない
-     ・急ぎ(大至急・至急・早急対応)が上、そのあと依頼日の新しい順。回収済みは下にうすく、次の日に消える
-     ・「回収済みにする」は、電話依頼・関根カレンダーと同じ印(pickupResult:"done")をつける。もう一度押すと戻る
-     ・読み込みは、開いたときの1回だけ（依頼日が1か月前から） -->
+<!-- 版 12/19-3：「行きます」のしくみ
+     ・作業員が「行きます」を押す → 名前といつ（今から・今日の午後・明日）を選ぶ → 電話依頼(phoneRequests)に書く(1回)
+       goBy(名前)・goAt(時刻)・goHM・goWhen・pickupDate・ampm・pickupGoers(名前を足す) … 関根カレンダーの「行く人」にも出る
+     ・回収済みボタンはなくした。回収済みは事務所が電話依頼で押す(pickupResult:"done")
+     ・押したあとは演出（接続中 → AIスタック → 地図 → MATCHED → THANK YOU）。さわると飛ばせる。声は右上で消せる
+     ・読み込みは開いたときの1回だけ（依頼日が1か月前から）。社員の名前は端末に覚えた名簿を使う(読み込み0回) -->
 <style>
 /* 版 12/19-1：関根レーダーの見た目（黒っぽい紺）。未回収の数がレーダーの中で光る。絵文字なし */
 *{box-sizing:border-box}
@@ -43,19 +44,66 @@ html,body{margin:0;background:#02050a;font-family:"Hiragino Kaku Gothic ProN","B
 .back{margin-top:14px;background:#0b1426;color:#cbd5e1;border:1px solid #1e3a5f;border-radius:10px;padding:10px 16px;font-size:15px;font-family:inherit}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0c4a6e;color:#fff;padding:12px 20px;border-radius:12px;font-size:15px;display:none;z-index:5}
 @media(prefers-reduced-motion:reduce){.rad:before,.rad i{animation:none}}
+
+/* 版 12/19-3：地図の背景・いつも動く引き取りレーダー・行きます */
+body{position:relative}
+#mapbg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.wrap{position:relative;z-index:1}
+.rw{background:rgba(5,13,26,.92)}
+.pkh.lv{position:relative;overflow:hidden;padding:14px;background:rgba(3,12,26,.92)}
+.rad2{width:92px;height:92px;border-radius:50%;border:1px solid #14532d;position:relative;flex:none;overflow:hidden;background:radial-gradient(circle,#03140a 0,#020a06 70%)}
+.sw2{position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(34,197,94,.6),rgba(34,197,94,.15) 12%,transparent 30%);animation:sw 3s linear infinite}
+.rg{position:absolute;border:1px solid rgba(34,197,94,.25);border-radius:50%}.r1{inset:15px}.r2{inset:31px}
+.cx{position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(34,197,94,.18)}.cy{position:absolute;top:0;bottom:0;left:50%;width:1px;background:rgba(34,197,94,.18)}
+.bp{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#4ade80;box-shadow:0 0 10px #22c55e;opacity:.25}
+.pkh .bg b{color:#4ade80;text-shadow:0 0 14px rgba(34,197,94,.8);font-variant-numeric:tabular-nums}
+.pkh.lv .lb{color:#86efac}
+.lvd{display:inline-block;width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 8px #22c55e;margin-right:6px;animation:bl 1.2s infinite;vertical-align:1px}
+.mono2{font-family:Menlo,Consolas,"Courier New",monospace;letter-spacing:.15em}
+.sm2{font-size:10.5px;color:#4b7a5e;margin-top:4px}
+.scl{position:absolute;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(34,197,94,.5),transparent);animation:scl 4s linear infinite}
+@keyframes scl{from{top:0}to{top:100%}}
+.kg{border:1px solid #e5e7eb;color:#fff;border-radius:10px;padding:12px 10px;font-size:14.5px;font-weight:800;text-align:center;background:rgba(255,255,255,.08);white-space:nowrap;cursor:pointer;font-family:inherit}
+.rw.go{border-color:#22c55e;box-shadow:0 0 12px rgba(34,197,94,.3)}
+.gol{display:inline-block;margin-top:5px;font-size:13px;font-weight:800;color:#bbf7d0;border:1px solid #22c55e;border-radius:6px;padding:2px 8px}
+.ccl{background:none;border:none;color:#64748b;font-size:12px;text-decoration:underline;padding:4px 0 0;font-family:inherit;white-space:nowrap}
+.vbtn{background:none;border:1px solid #334155;color:#cbd5e1;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:bold;font-family:inherit}
+.dim{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:10}
+.sh{position:fixed;left:0;right:0;bottom:0;max-width:780px;margin:0 auto;background:#07101c;border-top:1px solid #e5e7eb;border-radius:18px 18px 0 0;padding:16px 14px 22px;display:none;z-index:11}
+.sh h4{margin:0 0 4px;font-size:16px;color:#fff}.sh .sub{font-size:12.5px;color:#94a3b8;margin-bottom:10px}
+.sh .lb2{font-size:13px;font-weight:800;color:#e5e7eb;margin:10px 0 6px}
+.chs{display:flex;flex-wrap:wrap;gap:6px}.chs button{border:1px solid #334155;border-radius:999px;padding:8px 13px;font-size:14px;color:#cbd5e1;background:none;font-family:inherit}.chs button.on{border-color:#fff;color:#fff;background:rgba(255,255,255,.16)}
+.ok2{margin-top:16px;display:flex;gap:8px}.ok2 button{flex:1;text-align:center;border:1px solid #334155;border-radius:12px;padding:13px;font-size:15px;font-weight:800;color:#cbd5e1;background:none;font-family:inherit}.ok2 .g{background:#fff;color:#02050a;border-color:#fff}
+.ok2 .g:disabled{opacity:.4}
+#tro{position:fixed;inset:0;pointer-events:none;z-index:20;display:none}
+#aif{position:fixed;inset:0;width:100%;height:100%;border:0;z-index:30;display:none;background:#040404}
+#skip{position:fixed;right:12px;bottom:12px;z-index:40;font-size:11px;color:#525252;display:none}
+@media(prefers-reduced-motion:reduce){.sw2,.scl,.lvd{animation:none}}
+.topHome{display:inline-block;margin:0 0 10px;background:rgba(2,5,10,.8);border:1px solid #334155;color:#cbd5e1;border-radius:10px;padding:7px 14px;font-size:14px;font-weight:bold;font-family:inherit;cursor:pointer}
 </style>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 </head>
 <body>
+<svg id="mapbg" viewBox="0 0 800 1400" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M-20 900 C 160 860, 260 760, 420 740 S 680 640, 820 520" stroke="rgba(255,255,255,.04)" stroke-width="30" fill="none"/><g fill="rgba(255,255,255,.035)"><rect x="17" y="1" width="14" height="14"/><rect x="53" y="962" width="20" height="30"/><rect x="406" y="859" width="10" height="26"/><rect x="644" y="406" width="32" height="29"/><rect x="276" y="689" width="10" height="17"/><rect x="340" y="31" width="21" height="32"/><rect x="120" y="275" width="15" height="30"/><rect x="103" y="22" width="9" height="22"/><rect x="498" y="363" width="29" height="25"/><rect x="192" y="916" width="24" height="14"/><rect x="749" y="268" width="21" height="28"/><rect x="392" y="238" width="20" height="21"/><rect x="217" y="0" width="16" height="33"/><rect x="606" y="622" width="8" height="14"/><rect x="191" y="807" width="27" height="28"/><rect x="590" y="205" width="9" height="12"/><rect x="218" y="904" width="16" height="8"/><rect x="624" y="673" width="34" height="17"/><rect x="395" y="150" width="10" height="10"/><rect x="213" y="1193" width="28" height="15"/><rect x="15" y="1231" width="19" height="19"/><rect x="637" y="928" width="12" height="26"/><rect x="495" y="1176" width="12" height="20"/><rect x="187" y="1284" width="12" height="17"/><rect x="233" y="1250" width="15" height="31"/><rect x="194" y="324" width="31" height="28"/><rect x="567" y="402" width="29" height="20"/><rect x="494" y="1236" width="10" height="21"/><rect x="48" y="212" width="11" height="9"/><rect x="524" y="522" width="15" height="31"/><rect x="721" y="802" width="16" height="21"/><rect x="610" y="1005" width="17" height="24"/><rect x="179" y="140" width="12" height="15"/><rect x="490" y="1145" width="28" height="27"/><rect x="629" y="151" width="16" height="14"/><rect x="208" y="33" width="10" height="16"/><rect x="421" y="912" width="15" height="9"/><rect x="47" y="360" width="17" height="19"/><rect x="543" y="1171" width="12" height="10"/><rect x="370" y="283" width="22" height="18"/><rect x="672" y="1068" width="26" height="12"/><rect x="604" y="71" width="8" height="23"/><rect x="366" y="638" width="9" height="8"/><rect x="612" y="1302" width="10" height="23"/><rect x="68" y="637" width="18" height="12"/><rect x="74" y="154" width="22" height="25"/><rect x="376" y="91" width="31" height="31"/><rect x="720" y="265" width="33" height="18"/><rect x="360" y="173" width="29" height="23"/><rect x="79" y="854" width="33" height="8"/><rect x="511" y="1173" width="8" height="27"/><rect x="678" y="783" width="20" height="26"/><rect x="12" y="1246" width="10" height="10"/><rect x="92" y="1309" width="11" height="16"/><rect x="426" y="676" width="20" height="31"/><rect x="710" y="1189" width="22" height="22"/><rect x="473" y="1108" width="10" height="24"/><rect x="768" y="1053" width="8" height="17"/><rect x="615" y="179" width="23" height="8"/><rect x="235" y="231" width="23" height="32"/><rect x="629" y="1351" width="23" height="16"/><rect x="11" y="753" width="17" height="12"/><rect x="694" y="1252" width="14" height="24"/><rect x="173" y="701" width="29" height="22"/><rect x="510" y="494" width="18" height="20"/><rect x="681" y="513" width="14" height="28"/><rect x="441" y="410" width="14" height="20"/><rect x="224" y="1194" width="18" height="14"/><rect x="139" y="275" width="23" height="19"/><rect x="41" y="131" width="16" height="34"/></g><g stroke="rgba(255,255,255,.075)" stroke-width="1.5" fill="none"><path d="M-20 926 L820 1027"/><path d="M-20 1146 L820 1245"/><path d="M-20 953 L820 948"/><path d="M-20 1040 L820 1138"/><path d="M-20 1202 L820 1130"/><path d="M-20 378 L820 463"/><path d="M-20 1048 L820 1049"/><path d="M-20 1289 L820 1326"/><path d="M-20 381 L820 285"/><path d="M-20 914 L820 871"/><path d="M-20 290 L820 193"/><path d="M-20 1103 L820 1190"/><path d="M710 -20 L752 1420"/><path d="M42 -20 L74 1420"/><path d="M405 -20 L400 1420"/><path d="M669 -20 L738 1420"/><path d="M630 -20 L676 1420"/><path d="M161 -20 L200 1420"/><path d="M15 -20 L107 1420"/><path d="M541 -20 L437 1420"/><path d="M60 -20 L-51 1420"/><path d="M194 -20 L299 1420"/><path d="M247 1228 L17 1443"/><path d="M334 902 L274 881"/><path d="M655 602 L906 346"/><path d="M678 174 L886 198"/><path d="M416 1128 L241 1128"/><path d="M322 470 L357 240"/><path d="M71 1153 L-79 1303"/><path d="M110 595 L245 403"/></g><g fill="rgba(255,255,255,.16)" font-family="monospace" font-size="13" letter-spacing="4"><text x="40" y="120">NORTH SECTOR</text><text x="420" y="300">SECTOR 07</text><text x="60" y="620">OLD TOWN</text><text x="520" y="760">RIVER SIDE</text><text x="260" y="980">ROUTE 18</text><text x="600" y="1180">EAST GATE</text><text x="80" y="1300">WEST HILL</text></g></svg>
 <div class="wrap">
-  <div class="top"><div><b>引き取りの依頼</b><small>版 12/19-1</small></div></div>
-  <div class="pkh"><div class="rad" id="rad"></div><div><div class="lb">引き取りレーダー　NOW</div><div class="bg" id="info">読み込んでいます…</div><div class="sm">電話依頼に入った引き取りが出ます。回収済みを押すと消えます</div></div></div>
+  <div style="display:flex;justify-content:space-between;align-items:center"><button class="topHome" onclick="location.href='index.html'">← ホームに戻る</button><button class="vbtn" id="vbtn" onclick="tglVoice()"></button></div>
+  <div class="top"><div><b>引き取りの依頼</b><small>版 12/19-3</small></div></div>
+  <div class="pkh lv"><div class="rad2" id="rad2"><div class="sw2"></div><div class="rg r1"></div><div class="rg r2"></div><div class="cx"></div><div class="cy"></div></div>
+    <div style="flex:1;min-width:0"><div class="lb"><span class="lvd"></span>引き取りレーダー　<span class="mono2">LIVE</span></div><div class="bg" id="info">読み込んでいます…</div><div class="sm2 mono2" id="scan">SCANNING</div></div><div class="scl"></div></div>
   <div id="list"></div>
   <button class="back" onclick="location.href='index.html'">← ホームに戻る</button>
 </div>
+<div class="dim" id="dim" onclick="closeSheet()"></div>
+<div class="sh" id="sh"><h4 id="shT"></h4><div class="sub" id="shS"></div>
+  <div class="lb2">だれが行く？（この携帯で覚えます）</div><div class="chs" id="nms"></div>
+  <div class="lb2">いつ？</div><div class="chs" id="whs"></div>
+  <div class="ok2"><button onclick="closeSheet()">やめる</button><button class="g" id="gob" onclick="go()">行きます</button></div></div>
+<div id="tro"><div id="tblk" style="position:absolute;inset:0;background:#040404;opacity:0"></div><div id="tgrid" style="position:absolute;inset:0;opacity:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:26px 26px"></div><div id="tline" style="position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 14px #fff;opacity:0"></div><div id="ttx" style="position:absolute;left:0;right:0;top:46%;text-align:center;font-family:monospace;font-size:14px;letter-spacing:.4em;color:#e5e5e5;opacity:0"></div><div id="tring" style="position:absolute;border:2px solid #fff;border-radius:16px;opacity:0"></div></div>
+<iframe id="aif" title="演出"></iframe><div id="skip">さわると飛ばせます</div>
 <div id="toast"></div>
+<script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="tk-common.js?v=1"></script>
 <script>
 const firebaseConfig={
   apiKey:"AIzaSyD99MxOMnGplSQjV7830bS7-gdCBSM9DGY",
@@ -87,31 +135,103 @@ const isDone=r=>r.pickupResult==="done";
 const JUST=new Set();
 /* 版 12/18-4：電話依頼で「対応済み」にしたものも出さない */
 function visible(r){ if(!isPickup(r) || assumed(r) || r.status==="対応済み") return false; return !isDone(r) || JUST.has(r.id); }
+const AITPL="<!DOCTYPE html><html><head><meta charset=\"utf-8\"><style>:root{--a:#ffffff;--a2:#ffffff;--a5:rgba(255,255,255,.45);--a1:rgba(255,255,255,.12)}\nbody{margin:0;background:#000;font-family:\"Noto Sans CJK JP\",sans-serif}\n.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:26px 26px}\n.ph{width:390px;height:760px;background:#040404;position:relative;overflow:hidden;color:#e5e5e5}\n.mono{font-family:\"DejaVu Sans Mono\",monospace}\n.top{position:absolute;left:18px;right:18px;top:20px;display:flex;justify-content:space-between;font-size:11px;letter-spacing:.2em;color:#737373}\n.top b{color:var(--a);font-weight:400}\n.core{position:absolute;left:195px;top:190px}\n.core .o{position:absolute;border-radius:50%;border:1px solid var(--a5)}\n.core .i{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;background:radial-gradient(circle,var(--a2) 0,var(--a) 35%,var(--a1) 70%,transparent 72%)}\n.wave{position:absolute;left:95px;top:290px;width:200px;height:40px;display:flex;align-items:center;justify-content:space-between}\n.wave i{display:block;width:3px;background:var(--a);border-radius:2px}\n.nm{position:absolute;left:0;right:0;top:268px;text-align:center;font-size:11px;letter-spacing:.5em;color:#a3a3a3}\n.log{position:absolute;left:22px;right:22px;top:360px;font-size:14px;line-height:1.9}\n.log div{margin-bottom:4px}.log .k{color:#737373;font-size:11px;letter-spacing:.2em;margin-right:8px}\n.log .r{color:var(--a)}\n.bar{position:absolute;left:22px;right:22px;top:600px;height:2px;background:#1f1f1f}.bar i{display:block;height:100%;background:var(--a);box-shadow:0 0 8px var(--a)}\n.bl{position:absolute;left:22px;top:610px;font-size:11px;letter-spacing:.2em;color:#737373}\n.fin{position:absolute;inset:0;background:#040404;display:flex;flex-direction:column;align-items:center;justify-content:center}\n.fin .ty{font-size:28px;letter-spacing:.35em;padding-left:.35em;color:#fff}\n.fin .rl{height:2px;background:var(--a);box-shadow:0 0 10px var(--a);margin:16px 0}\n.fin .bs{font-size:14px;letter-spacing:.7em;padding-left:.7em;color:#d4d4d4}\n.fin .jp{margin-top:36px;font-size:15px;letter-spacing:.5em;padding-left:.5em;color:var(--a);font-weight:700}\n.fin .by{margin-top:10px;font-size:10px;letter-spacing:.4em;color:#525252}\n<\/style><\/head><body><div class=\"ph\"><div class=\"grid\"><\/div>\n<div class=\"top mono\"><span id=\"st\"><\/span><span id=\"clk\"><\/span><\/div>\n<div class=\"core\" id=\"core\"><div class=\"o\" id=\"o1\"><\/div><div class=\"o\" id=\"o2\"><\/div><div class=\"i\" id=\"ci\"><\/div><\/div>\n<div class=\"nm mono\" id=\"nm\">AI\u3000STACK<\/div>\n<div class=\"wave\" id=\"wave\"><\/div>\n<div class=\"log\" id=\"log\"><\/div>\n<div class=\"bar\"><i id=\"bar\"><\/i><\/div><div class=\"bl mono\" id=\"bl\"><\/div>\n<div id=\"mapS\" style=\"position:absolute;inset:0;background:#040404;opacity:0\"><div class=\"grid\"><\/div>\n<style>.rd{stroke:rgba(255,255,255,.17);stroke-width:1.6;fill:none}.ml{position:absolute;font-size:9px;letter-spacing:.25em;color:rgba(255,255,255,.35)}#mapS rect{fill:rgba(255,255,255,.05)}<\/style>\n<svg width=\"390\" height=\"760\" style=\"position:absolute;left:0;top:0;transform-origin:307px 190px\" id=\"msv\">\n<path id=\"riv\" d=\"M-10 520 C 80 500, 120 440, 210 430 S 330 380, 400 300\" stroke=\"rgba(255,255,255,.06)\" stroke-width=\"18\" fill=\"none\"/>\n<g id=\"blk\"><rect x=\"49\" y=\"560\" width=\"30\" height=\"10\"/><rect x=\"288\" y=\"61\" width=\"27\" height=\"14\"/><rect x=\"254\" y=\"696\" width=\"25\" height=\"21\"/><rect x=\"160\" y=\"476\" width=\"26\" height=\"22\"/><rect x=\"185\" y=\"306\" width=\"15\" height=\"13\"/><rect x=\"357\" y=\"249\" width=\"10\" height=\"26\"/><rect x=\"153\" y=\"537\" width=\"23\" height=\"18\"/><rect x=\"229\" y=\"294\" width=\"27\" height=\"10\"/><rect x=\"60\" y=\"524\" width=\"21\" height=\"13\"/><rect x=\"175\" y=\"155\" width=\"23\" height=\"21\"/><rect x=\"20\" y=\"684\" width=\"10\" height=\"25\"/><rect x=\"293\" y=\"321\" width=\"18\" height=\"30\"/><rect x=\"179\" y=\"608\" width=\"23\" height=\"26\"/><rect x=\"233\" y=\"70\" width=\"10\" height=\"16\"/><rect x=\"242\" y=\"713\" width=\"29\" height=\"10\"/><rect x=\"31\" y=\"718\" width=\"17\" height=\"28\"/><rect x=\"295\" y=\"697\" width=\"22\" height=\"17\"/><rect x=\"366\" y=\"395\" width=\"29\" height=\"19\"/><rect x=\"11\" y=\"472\" width=\"19\" height=\"13\"/><rect x=\"312\" y=\"119\" width=\"23\" height=\"9\"/><rect x=\"111\" y=\"294\" width=\"12\" height=\"15\"/><rect x=\"203\" y=\"400\" width=\"23\" height=\"10\"/><rect x=\"85\" y=\"459\" width=\"20\" height=\"25\"/><rect x=\"142\" y=\"140\" width=\"21\" height=\"25\"/><rect x=\"142\" y=\"723\" width=\"21\" height=\"19\"/><rect x=\"349\" y=\"389\" width=\"15\" height=\"12\"/><rect x=\"42\" y=\"180\" width=\"12\" height=\"15\"/><rect x=\"337\" y=\"238\" width=\"8\" height=\"23\"/><rect x=\"301\" y=\"186\" width=\"16\" height=\"17\"/><rect x=\"2\" y=\"149\" width=\"21\" height=\"25\"/><rect x=\"189\" y=\"624\" width=\"26\" height=\"18\"/><rect x=\"64\" y=\"707\" width=\"24\" height=\"27\"/><rect x=\"335\" y=\"692\" width=\"9\" height=\"22\"/><rect x=\"348\" y=\"572\" width=\"20\" height=\"20\"/><rect x=\"204\" y=\"403\" width=\"11\" height=\"23\"/><rect x=\"324\" y=\"410\" width=\"9\" height=\"14\"/><rect x=\"34\" y=\"213\" width=\"22\" height=\"13\"/><rect x=\"56\" y=\"348\" width=\"27\" height=\"9\"/><rect x=\"52\" y=\"0\" width=\"26\" height=\"12\"/><rect x=\"274\" y=\"103\" width=\"19\" height=\"27\"/><\/g><g id=\"rds\"><path class=\"rd\" d=\"M-10 40 L400 19\"/><path class=\"rd\" d=\"M-10 130 L400 96\"/><path class=\"rd\" d=\"M-10 194 L400 222\"/><path class=\"rd\" d=\"M-10 281 L400 287\"/><path class=\"rd\" d=\"M-10 397 L400 364\"/><path class=\"rd\" d=\"M-10 477 L400 464\"/><path class=\"rd\" d=\"M-10 532 L400 503\"/><path class=\"rd\" d=\"M-10 642 L400 655\"/><path class=\"rd\" d=\"M-10 704 L400 694\"/><path class=\"rd\" d=\"M7 -10 L12 770\"/><path class=\"rd\" d=\"M78 -10 L51 770\"/><path class=\"rd\" d=\"M151 -10 L157 770\"/><path class=\"rd\" d=\"M188 -10 L218 770\"/><path class=\"rd\" d=\"M252 -10 L262 770\"/><path class=\"rd\" d=\"M325 -10 L332 770\"/><path class=\"rd\" d=\"M395 -10 L368 770\"/><path class=\"rd\" d=\"M295 599 L348 474\"/><path class=\"rd\" d=\"M113 47 L248 -35\"/><path class=\"rd\" d=\"M148 429 L71 555\"/><path class=\"rd\" d=\"M60 584 L67 720\"/><path class=\"rd\" d=\"M349 185 L251 332\"/><path class=\"rd\" d=\"M292 654 L238 694\"/><\/g>\n<path id=\"route\" d=\"M84 610 L88 470 L170 470 L176 345 L313 358 L307 190\" stroke=\"var(--a)\" stroke-width=\"4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" style=\"filter:drop-shadow(0 0 6px var(--a))\"/>\n<circle cx=\"84\" cy=\"610\" r=\"7\" fill=\"#fff\"/><circle id=\"car\" r=\"6\" fill=\"var(--a2)\" style=\"filter:drop-shadow(0 0 8px var(--a))\"/>\n<circle id=\"burst\" cx=\"307\" cy=\"190\" r=\"0\" fill=\"none\" stroke=\"var(--a)\" stroke-width=\"2\"/><circle id=\"burst2\" cx=\"307\" cy=\"190\" r=\"0\" fill=\"none\" stroke=\"var(--a)\" stroke-width=\"1\"/>\n<circle id=\"goal\" cx=\"307\" cy=\"190\" r=\"9\" fill=\"none\" stroke=\"var(--a)\" stroke-width=\"2\"/><circle id=\"goal2\" cx=\"307\" cy=\"190\" r=\"4\" fill=\"var(--a)\"/>\n<\/svg><div id=\"big\" class=\"mono\" style=\"position:absolute;left:0;right:0;top:330px;text-align:center;font-size:38px;font-weight:800;letter-spacing:.25em;padding-left:.25em;color:#fff;opacity:0\"><\/div><div id=\"lock\" style=\"position:absolute;left:307px;top:190px;width:0;height:0;opacity:0\">\n<i style=\"position:absolute;width:18px;height:18px;border:solid #fff;border-width:3px 0 0 3px\" id=\"lk1\"><\/i><i style=\"position:absolute;width:18px;height:18px;border:solid #fff;border-width:3px 3px 0 0\" id=\"lk2\"><\/i>\n<i style=\"position:absolute;width:18px;height:18px;border:solid #fff;border-width:0 0 3px 3px\" id=\"lk3\"><\/i><i style=\"position:absolute;width:18px;height:18px;border:solid #fff;border-width:0 3px 3px 0\" id=\"lk4\"><\/i><\/div>\n<div id=\"flash\" style=\"position:absolute;inset:0;background:#fff;opacity:0\"><\/div>\n<div id=\"mbig\" class=\"mono\" style=\"position:absolute;left:0;right:0;top:285px;padding:16px 0;text-align:center;opacity:0;background:linear-gradient(90deg,transparent,rgba(0,0,0,.85) 15%,rgba(0,0,0,.85) 85%,transparent)\"><div id=\"mb1\" style=\"font-size:46px;font-weight:800;letter-spacing:.22em;padding-left:.22em;color:#fcd34d;text-shadow:0 0 26px rgba(250,204,21,.9),0 0 4px #fff\"><\/div><div id=\"mb2\" style=\"font-size:11px;letter-spacing:.45em;color:#d4d4d4;margin-top:10px\"><\/div><\/div>\n<div id=\"mlb\"><div class=\"ml mono\" style=\"left:40px;top:95px\">NORTH SECTOR<\/div><div class=\"ml mono\" style=\"left:250px;top:470px\">RIVER SIDE<\/div><div class=\"ml mono\" style=\"left:200px;top:260px\">SECTOR 07<\/div><div class=\"ml mono\" style=\"left:290px;top:640px\">EAST GATE<\/div><div class=\"ml mono\" style=\"left:30px;top:380px\">OLD TOWN<\/div><div class=\"ml mono\" style=\"left:140px;top:560px\">ROUTE 18<\/div><\/div>\n<div class=\"mono\" style=\"position:absolute;left:18px;top:20px;font-size:11px;letter-spacing:.2em;color:#a3a3a3\" id=\"mt\"><\/div>\n<div class=\"mono\" style=\"position:absolute;right:18px;top:20px;font-size:11px;letter-spacing:.15em;color:#737373\">N36\u00b024' E138\u00b015'<\/div>\n<div id=\"dp\" style=\"position:absolute;left:24px;top:628px\"><div class=\"mono\" id=\"dpw\" style=\"font-weight:800;color:#fff;letter-spacing:.3em\"><\/div><\/div>\n<div id=\"gl\" style=\"position:absolute;right:20px;top:108px;text-align:right\"><div class=\"mono\" id=\"arr\" style=\"font-weight:800;letter-spacing:.3em;color:var(--a)\"><\/div><div id=\"gco\" style=\"font-size:14px;font-weight:800;color:#fff;margin-top:2px\">{{C}}<\/div><\/div>\n<\/div><\/div>\n<\/div><div class=\"fin\" id=\"fin\"><div class=\"ty mono\" id=\"ty\"><\/div><div class=\"rl\" id=\"rl\"><\/div><div class=\"bs mono\" id=\"bs\">BE SAFE<\/div><div class=\"by mono\" id=\"by\">\u2015 STACK<\/div><\/div>\n<\/div>\n<script>\nconst W=document.getElementById('wave');for(let i=0;i<24;i++)W.appendChild(document.createElement('i'));\nconst MSG=[[3,\"\u53d7\u4fe1\",\"{{N}}\u3001\u4f9d\u983c\u3092\u78ba\u8a8d\u3057\u307e\u3057\u305f\u3002\"],[14,\"\u76ee\u6a19\",\"{{C}}\u3000{{A}}\"],[24,\"\u5185\u5bb9\",\"{{I}}\"],[34,\"\u9001\u4fe1\",\"\u672c\u90e8\u3078\u9001\u4fe1\u4e2d\u2026\"]];\nfunction frame(f){ if(window.SAY)SAY(f);\n const talking=f<48&&MSG.some(m=>f>=m[0]&&f<m[0]+9);\n [...W.children].forEach((b,i)=>{const h=talking?6+Math.abs(Math.sin(i*1.7+f*1.3))*30*Math.abs(Math.cos(i*.4+f)):3;b.style.height=h+'px';b.style.opacity=talking?1:.35;});\n const pr=(f%10)/10;[['o1',pr],['o2',(pr+.5)%1]].forEach(([id,p])=>{const e=document.getElementById(id),r=34+p*60;e.style.left=-r+'px';e.style.top=-r+'px';e.style.width=e.style.height=2*r+'px';e.style.opacity=(talking?1:.4)*(1-p);});\n document.getElementById('ci').style.transform='scale('+(talking?1+.12*Math.sin(f*2):1)+')';\n document.getElementById('st').innerHTML=(f%4<2?'<b>\u25cf<\/b>':'\u25cb')+(f<58?' \u6307\u4ee4\u56de\u7dda\u3000\u63a5\u7d9a\u4e2d':' \u672c\u90e8\u3000\u53d7\u4fe1\u5b8c\u4e86');\n {const d=new Date();document.getElementById('clk').textContent=[d.getHours(),d.getMinutes(),d.getSeconds()].map(x=>String(x).padStart(2,\"0\")).join(\":\");}\n let h=\"\";MSG.forEach(([s,k,t])=>{if(k===\"\u9001\u4fe1\"&&f>=58)t=\"\u672c\u90e8\u3078\u9001\u4fe1\u5b8c\u4e86\u3002\";if(f<s)return;const n=(f-s)*3;h+='<div>'+(k?'<span class=\"k mono\">'+k+'<\/span>':'')+(k===\"\u9001\u4fe1\"?'<span class=\"r\">':'<span>')+t.slice(0,n)+'<\/span><\/div>';});\n document.getElementById('log').innerHTML=h;\n document.getElementById('bar').style.width=Math.min(100,Math.max(0,(f-46)/12*100))+'%';\n document.getElementById('bl').textContent=f>=46?(f>=58?'\u9001\u4fe1\u5b8c\u4e86\u3000\u672c\u90e8\u304c\u53d7\u4fe1\u3057\u307e\u3057\u305f':'\u672c\u90e8\u3078\u9001\u4fe1\u4e2d\u2026'):'';\n const fn=document.getElementById('fin');fn.style.opacity=f<114?0:Math.min(1,(f-114)/5);\n document.getElementById('ty').textContent=f>=118?\"THANK YOU\".slice(0,(f-118)):\"\";\n document.getElementById('rl').style.width=(f>=128?Math.min(220,(f-128)*30):0)+'px';\n document.getElementById('bs').style.opacity=f>=136?1:0;document.getElementById('by').style.opacity=f>=141?1:0;\n\n const ms=document.getElementById('mapS');ms.style.opacity=f<62?0:f<112?1:Math.max(0,1-(f-112)/3);\n const rr=Math.max(0,Math.min(1,(f-62)/6));document.querySelectorAll('#rds path').forEach((p,i)=>{const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L*(1-Math.max(0,Math.min(1,rr*1.6-(i%5)*.12)));});\n document.getElementById('blk').style.opacity=rr;document.getElementById('riv').style.opacity=rr;\n document.querySelectorAll('#mlb .ml').forEach((e,i)=>e.style.opacity=f>=64+i?1:0);\n document.getElementById('mt').textContent=f>=62?(\"ROUTE SCAN\"+(f<70?\" ....\":\"\u3000COMPLETE\")):\"\";\n const rt=document.getElementById('route'),L=rt.getTotalLength();rt.style.strokeDasharray=L;const q=Math.max(0,Math.min(1,(f-75)/11));rt.style.strokeDashoffset=L*(1-q);\n const pt=rt.getPointAtLength(L*q),car=document.getElementById('car');car.setAttribute('cx',pt.x);car.setAttribute('cy',pt.y);car.style.opacity=f>=75?1:0;\n // \u7248\uff1aDEPARTURE \u3068 ARRIVAL \u3092\u5927\u304d\u304f\u51fa\u3057\u3066\u3001\u70b9\u306e\u3068\u3053\u308d\u3078\u5c0f\u3055\u304f\u306a\u3063\u3066\u5165\u308b\n const big=document.getElementById('big'),dpw=document.getElementById('dpw'),arr=document.getElementById('arr');\n const D=\"DEPARTURE\",A=\"ARRIVAL\";\n if(f>=66&&f<72){big.textContent=D.slice(0,(f-66)*2);big.style.opacity=1;big.style.color='#fff';big.style.textShadow='0 0 18px rgba(255,255,255,.6)';big.style.transform='none';}\n else if(f>=72&&f<75){const t=(f-72)/3;big.textContent=D;big.style.opacity=1-t;big.style.transform='translate('+(-90*t)+'px,'+(280*t)+'px) scale('+(1-.6*t)+')';}\n else big.style.opacity=0;\n dpw.textContent=f>=74?D:\"\";dpw.style.fontSize='13px';\n arr.textContent=f>=108?\"MATCHED\":(f>=75?A:\"\");arr.style.fontSize='13px';document.getElementById('gco').style.opacity=f>=75?1:0;arr.style.textShadow=f>=108?'0 0 10px rgba(250,204,21,.9)':'none';arr.style.color=f>=108?'#fcd34d':'var(--a)';\n /* \u76ee\u7684\u5730\uff1a\u7167\u6e96\u304c\u3057\u307e\u308b \u2192 \u767d\u304f\u5149\u308b \u2192 \u5730\u56f3\u304c\u5bc4\u308b \u2192 MATCHED */\n const K=f-86, lk=document.getElementById('lock');lk.style.opacity=K>=0&&K<24?1:0;\n const d=Math.max(14,70-Math.max(0,K)*9);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([x,y],i)=>{const e=document.getElementById('lk'+(i+1));e.style.left=(x*d-(x>0?0:18))+'px';e.style.top=(y*d-(y>0?0:18))+'px';e.style.borderColor=K>=6&&K%2?'#fff':'rgba(255,255,255,.8)';});\n document.getElementById('flash').style.opacity=K===7?.55:K===8?.25:0;\n const z=Math.max(0,Math.min(1,(K-7)/8));document.getElementById('msv').style.transform='scale('+(1+.5*z)+')';document.getElementById('mlb').style.opacity=1-z*.7;document.getElementById('dp').style.opacity=1-z;\n const mb=document.getElementById('mbig'),m1=document.getElementById('mb1'),m2=document.getElementById('mb2');\n mb.style.opacity=K>=9&&K<22?1:K>=22&&K<25?1-(K-22)/3:0;m1.textContent=\"MATCHED\".slice(0,Math.max(0,(K-9)*2));\n m1.style.transform=K>=9&&K<14&&K%2?'translateX('+(K%3?3:-3)+'px)':'none';m2.textContent=K>=15?'TARGET\u3000{{C}}':'';\n const k=f-86;[['burst',0],['burst2',3]].forEach(([id,o])=>{const e=document.getElementById(id),t=k-o;e.setAttribute('r',t>0?t*9:0);e.style.opacity=t>0?Math.max(0,1-t/8):0;});\n const gg=document.getElementById('goal2');gg.setAttribute('r',k>=0?6:4);gg.style.filter=k>=0?'drop-shadow(0 0 12px var(--a))':'none';\n \n}\n<\/script><\/body><\/html>\n";
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,"0");
+function claimed(r){ return !!r.goBy && !isDone(r); }
+/* ---- いつも動く引き取りレーダー（光が通った点がパッと光る） ---- */
+let BL=[];
+function radarDots(n){ const R=$("rad2"); R.querySelectorAll(".bp").forEach(x=>x.remove()); BL=[];
+  const A=[40,150,250,320,95,200];
+  for(let i=0;i<Math.min(n,6);i++){ const b=document.createElement("i"); b.className="bp"; const a=A[i]*Math.PI/180, r=[.62,.42,.7,.5,.8,.3][i]*46;
+    b.style.left=(46+Math.sin(a)*r)+"px"; b.style.top=(46-Math.cos(a)*r)+"px"; b.dataset.a=A[i]; R.appendChild(b); BL.push(b); } }
+(function loop(t){ const sw=(t%3000)/3000*360; BL.forEach(b=>{const d=(sw-(+b.dataset.a)+360)%360; b.style.opacity=d<12?1:Math.max(.2,1-d/200); b.style.transform="scale("+(d<12?1.5:1)+")";}); requestAnimationFrame(loop); })(0);
+setInterval(()=>{const d=new Date(); $("scan").textContent="SCANNING　"+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());},1000);
+/* 未回収の数：0,1,2,3…と1つずつ数えあがる */
+let shownN=null;
+function countUp(n){ const info=$("info"); if(!n){ info.className="bg ok"; info.textContent="未回収の引き取りはありません"; shownN=0; return; }
+  info.className="bg"; if(shownN===n){ info.innerHTML="未回収<b>"+n+"</b>件"; return; }
+  info.innerHTML="未回収<b id='cnt'>0</b>件"; let v=0; const gap=Math.max(60,Math.min(220,1200/n));
+  (function st(){ v++; const c=$("cnt"); if(!c) return; c.textContent=v; if(v<n) setTimeout(st,gap); })(); shownN=n; }
 function draw(){
   const L=ROWS.filter(visible).sort((a,b)=>(isDone(a)-isDone(b))||((URG[b.urgency]||0)-(URG[a.urgency]||0))||String(b.requestDate||"").localeCompare(String(a.requestDate||"")));
-  const n=L.filter(r=>!isDone(r)).length, info=document.getElementById("info");
-  info.className="bg"+(n?"":" ok"); info.innerHTML=n?("未回収<b>"+n+"</b>件"):"未回収の引き取りはありません";
-  document.getElementById("rad").innerHTML=Array.from({length:Math.min(n,4)}).map((_,i)=>'<i style="left:'+[18,40,26,46][i]+'px;top:'+[20,36,44,16][i]+'px;animation-delay:'+(i*.35)+'s"></i>').join("");
-  if(!L.length){ document.getElementById("list").innerHTML='<div class="empty">引き取りの依頼はありません</div>'; return; }
-  document.getElementById("list").innerHTML=L.map(r=>{ const u=URG[r.urgency]||0, dn=isDone(r);
+  const n=L.filter(r=>!isDone(r)).length; countUp(n); radarDots(n);
+  if(!L.length){ $("list").innerHTML='<div class="empty">引き取りの依頼はありません</div>'; return; }
+  $("list").innerHTML=L.map(r=>{ const u=URG[r.urgency]||0, cl=claimed(r);
     const m=String(r.requestDate||"").match(/(\d{4})-(\d{1,2})-(\d{1,2})/), dd=m?new Date(+m[1],m[2]-1,+m[3]):null;
-    const pk=dn?"":(r.pickupResult==="missed"?'<div class="pk ms">行けなかった</div>':r.pickupDate?'<div class="pk">回収 '+md(r.pickupDate)+(r.ampm?" "+esc(r.ampm):"")+'</div>':'<div class="pk no">回収日 未定</div>');
     const naiyo=[itemsText(r.items),r.contentsFree].filter(Boolean).join("・")||"引き取り";
     const ad=r.clientAddress?'<a class="ad" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.clientAddress)+'" target="_blank" rel="noopener">'+esc(r.clientAddress)+'</a>':'';
-    return '<div class="rw'+(u&&!dn?" u"+u:"")+(dn?" done":"")+'"><div class="dt"><b>'+(dd?(dd.getMonth()+1)+"/"+dd.getDate():esc(r.requestDate||""))+'</b><small>'+(dd?WD[dd.getDay()]:"")+'</small></div>'+
-      '<div><div class="cn">'+(u&&!dn?'<span class="ug u'+u+'">'+esc(r.urgency)+'</span>':'')+esc(r.client)+(r.clientDept?"<span>"+esc(r.clientDept)+"</span>":"")+'</div>'+ad+
-      '<div class="ct">'+esc(naiyo)+(r.staff?'<span>受付 '+esc(r.staff)+'</span>':'')+'</div>'+pk+'</div>'+
-      '<button class="kb'+(dn?" on":"")+'" onclick="toggle(\''+r.id+'\',this)">'+(dn?"回収済み<br>取り消す":"回収済み<br>にする")+'</button></div>'; }).join("");
+    const st=cl?'<span class="gol">'+esc(r.goBy)+' が行きます　'+esc(r.goHM||"")+(r.goWhen&&r.goWhen!=="今から"?"（"+esc(r.goWhen)+"）":"")+'</span>'
+      :(r.pickupResult==="missed"?'<div class="pk ms">行けなかった</div>':r.pickupDate?'<div class="pk">回収 '+md(r.pickupDate)+(r.ampm?" "+esc(r.ampm):"")+'</div>':'<div class="pk no">まだだれも行っていない</div>');
+    const bt=cl?'<button class="ccl" onclick="cancelGo(\''+r.id+'\')">とりけす</button>':'<button class="kg" onclick="openSheet(\''+r.id+'\')">行きます</button>';
+    return '<div class="rw'+(cl?" go":(u?" u"+u:""))+'"><div class="dt"><b>'+(dd?(dd.getMonth()+1)+"/"+dd.getDate():esc(r.requestDate||""))+'</b><small>'+(dd?WD[dd.getDay()]:"")+'</small></div>'+
+      '<div><div class="cn">'+(u&&!cl?'<span class="ug u'+u+'">'+esc(r.urgency)+'</span>':'')+esc(r.client)+(r.clientDept?"<span>"+esc(r.clientDept)+"</span>":"")+'</div>'+ad+
+      '<div class="ct">'+esc(naiyo)+(r.staff?'<span>受付 '+esc(r.staff)+'</span>':'')+'</div>'+st+'</div>'+bt+'</div>'; }).join("");
 }
-async function toggle(id,btn){
+/* ---- 行きます：名前といつを選ぶ ---- */
+let CUR=null, WHO="", WHEN="今から";
+function staffList(){ let c=null; try{ c=TKC.cached(); }catch(e){}
+  let s=(c&&c.staff)||[]; if(!s.length){ try{ s=JSON.parse(localStorage.getItem("tenken_staff")||"[]"); }catch(e){} }
+  return s.filter(x=>x&&x!=="未選択"); }
+function chips(box,arr,on,fn){ $(box).innerHTML=arr.map(a=>'<button type="button" class="'+(a===on?"on":"")+'">'+esc(a)+'</button>').join("");
+  $(box).querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{ fn(arr[i]); chips(box,arr,arr[i],fn); }); }
+function openSheet(id){ CUR=ROWS.find(x=>x.id===id); if(!CUR) return;
+  $("shT").textContent=(CUR.client||"")+"へ行きますか？"; $("shS").textContent=[itemsText(CUR.items),CUR.clientAddress].filter(Boolean).join("　");
+  const S=staffList(); WHO=localStorage.getItem("tkGoName")||""; if(S.indexOf(WHO)<0) WHO="";
+  chips("nms",S,WHO,v=>{WHO=v;$("gob").disabled=false;}); WHEN="今から"; chips("whs",["今から","今日の午後","明日"],WHEN,v=>WHEN=v);
+  $("gob").disabled=!WHO; $("dim").style.display=$("sh").style.display="block";
+  if(!S.length){ $("nms").innerHTML='<div style="color:#94a3b8;font-size:13px">名前の一覧がまだありません。ホームを一度開いてから、もう一度押してください。</div>'; } }
+function closeSheet(){ $("dim").style.display=$("sh").style.display="none"; }
+/* ---- 声（右上で消せる。この携帯で覚える） ---- */
+let VOICE=localStorage.getItem("tkVoice")!=="off";
+function vLabel(){ $("vbtn").textContent=VOICE?"声：あり":"声：なし"; } vLabel();
+function tglVoice(){ VOICE=!VOICE; localStorage.setItem("tkVoice",VOICE?"on":"off"); vLabel(); }
+function say(t){ if(!VOICE||!window.speechSynthesis) return; try{ const u=new SpeechSynthesisUtterance(t); u.lang="ja-JP"; u.rate=.95; u.pitch=.8; speechSynthesis.speak(u); }catch(e){} }
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function go(){
+  if(!CUR||!WHO) return; const r=CUR, btn=$("gob"); btn.disabled=true;
+  if(VOICE&&window.speechSynthesis){ try{ speechSynthesis.speak(new SpeechSynthesisUtterance("")); }catch(e){} }   // 携帯で声を出せるようにする
+  const now=new Date(), hm=pad(now.getHours())+":"+pad(now.getMinutes()), t=new Date(); if(WHEN==="明日") t.setDate(t.getDate()+1);
+  const up={ goBy:WHO, goAt:Date.now(), goHM:hm, goWhen:WHEN, pickupDate:ymd(t), pickupGoers:firebase.firestore.FieldValue.arrayUnion(WHO) };
+  if(WHEN==="今から") up.ampm=now.getHours()<12?"午前":"午後"; else if(WHEN==="今日の午後") up.ampm="午後";
+  try{ await col.doc(r.id).update(up); }catch(e){ btn.disabled=false; alert("送れませんでした。通信を確かめて、もう一度押してください。"); return; }
+  localStorage.setItem("tkGoName",WHO);
+  Object.assign(r,{goBy:WHO,goAt:up.goAt,goHM:hm,goWhen:WHEN,pickupDate:up.pickupDate,ampm:up.ampm||r.ampm,pickupGoers:(r.pickupGoers||[]).concat([WHO])});
+  await show(r, btn); closeSheet(); draw();
+}
+/* ---- 演出：押した光 → 接続中 → AIスタック → 地図 → MATCHED → THANK YOU（さわると飛ばせる） ---- */
+let skip=false;
+async function show(r, btn){
+  skip=false; const g=btn.getBoundingClientRect(), W=innerWidth, H=innerHeight; $("tro").style.display="block";
+  const stop=()=>{ skip=true; try{ speechSynthesis.cancel(); }catch(e){} }; $("tro").style.pointerEvents="auto"; $("tro").onclick=stop;
+  for(let k=0;k<26&&!skip;k++){
+    if(k<4) btn.style.boxShadow="0 0 "+(10+k*8)+"px #fff";
+    const t=Math.max(0,Math.min(1,(k-3)/6)), rg=$("tring"); rg.style.opacity=k>=3&&k<10?1-t:0; rg.style.left=(g.left-t*g.left)+"px"; rg.style.top=(g.top-t*g.top)+"px"; rg.style.width=(g.width+t*(W-g.width))+"px"; rg.style.height=(g.height+t*(H-g.height))+"px";
+    $("tblk").style.opacity=Math.max(0,Math.min(1,(k-6)/6));
+    const s=Math.max(0,Math.min(1,(k-10)/10)); $("tline").style.opacity=k>=10&&k<22?1:0; $("tline").style.top=(s*H)+"px";
+    $("ttx").style.opacity=k>=11&&k<24?1:0; $("ttx").textContent="接続中"+"・".repeat(k%4);
+    $("tgrid").style.opacity=Math.max(0,Math.min(1,(k-18)/6)); await sleep(k<4?140:110); }
+  btn.style.boxShadow="";
+  if(!skip){
+    const E=s=>esc(s||"");
+    const f=$("aif"); f.srcdoc=AITPL.split("{{C}}").join(E(r.client)).split("{{A}}").join(E(r.clientAddress||"")).split("{{I}}").join(E(itemsText(r.items)||r.contentsFree||"引き取り")).split("{{N}}").join(E(WHO));
+    f.style.display="block"; await new Promise(ok=>{ f.onload=ok; setTimeout(ok,1500); });
+    const w=f.contentWindow; $("skip").style.display="block"; try{ f.contentDocument.body.onclick=stop; }catch(e){}
+    const VO={3:WHO+"、依頼を確認しました。目標、"+(r.client||"")+"。",34:"本部へ送信します。",58:"送信完了。",95:"照合、完了。",118:"ありがとう。気をつけて。"};
+    const PAUSE={30:600,45:1400,61:1400,70:900,96:900,104:900,111:900,125:1200};
+    for(let n=0;n<150&&!skip;n++){ try{ w.frame(n); }catch(e){ break; } if(VO[n]) say(VO[n]); await sleep(PAUSE[n]||110); }
+    if(!skip) await sleep(1500);
+    f.style.display="none"; f.srcdoc=""; $("skip").style.display="none"; }
+  ["tblk","tgrid","tline","ttx","tring"].forEach(id=>$(id).style.opacity=0); $("tro").style.display="none"; $("tro").style.pointerEvents="none";
+  toast(WHO+" が行きます（本部へ送信しました）");
+}
+async function cancelGo(id){
   const r=ROWS.find(x=>x.id===id); if(!r) return;
-  const to=isDone(r)?"":"done";
-  if(to==="done" && !confirm("「"+(r.client||"")+"」を回収済みにしますか？")) return;
-  btn.disabled=true;
-  try{
-    await col.doc(id).update({pickupResult:to, pickupDoneAt:to?TODAY:""});
-    r.pickupResult=to; r.pickupDoneAt=to?TODAY:""; JUST.add(id); draw(); toast(to?"回収済みにしました":"回収済みを取り消しました");
-  }catch(e){ btn.disabled=false; alert("保存できませんでした。通信を確かめて、もう一度押してください。"); }
+  if(!confirm("「"+(r.client||"")+"」の「"+(r.goBy||"")+" が行きます」をとりけしますか？")) return;
+  const F=firebase.firestore.FieldValue;
+  try{ await col.doc(id).update({ goBy:F.delete(), goAt:F.delete(), goHM:F.delete(), goWhen:F.delete(), pickupGoers:F.arrayRemove(r.goBy) });
+    r.pickupGoers=(r.pickupGoers||[]).filter(x=>x!==r.goBy); delete r.goBy; delete r.goHM; delete r.goWhen; draw(); toast("とりけしました"); }
+  catch(e){ alert("とりけせませんでした。通信を確かめて、もう一度押してください。"); }
 }
 (async function(){
   try{
@@ -119,7 +239,7 @@ async function toggle(id,btn){
     const s=await col.where("requestDate",">=",ymd(d)).get();   // 開いたときの1回だけ
     ROWS=s.docs.map(x=>Object.assign({id:x.id},x.data()));
     draw();
-  }catch(e){ document.getElementById("info").textContent=""; document.getElementById("list").innerHTML='<div class="empty">読み込めませんでした。通信を確かめて、開き直してください。</div>'; }
+  }catch(e){ $("info").textContent=""; $("list").innerHTML='<div class="empty">読み込めませんでした。通信を確かめて、開き直してください。</div>'; }
 })();
 </script>
 </body>

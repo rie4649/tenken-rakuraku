@@ -16,12 +16,14 @@ body{margin:0;background:#0a1628;color:#e2e8f0;font-family:"Hiragino Sans","Noto
 </style>
 </head>
 <body>
+<style>.topHome{display:inline-block;margin:0 0 10px;background:none;border:1px solid #334155;color:#cbd5e1;border-radius:10px;padding:7px 14px;font-size:14px;font-weight:bold;font-family:inherit;cursor:pointer}@media print{.topHome{display:none}}</style>
 <div class="w">
-<div class="hd"><div><b>点検ラクラクのしくみ</b><small>版 12/19-4</small></div></div>
+<button class="topHome" onclick="location.href='index.html'">← ホームに戻る</button>
+<div class="hd"><div><b>点検ラクラクのしくみ</b><small>版 12/19-5</small></div></div>
 <div id="tsgTk"><div class="err">図を読み込んでいます…</div></div>
 <button class="back" onclick="location.href='index.html'">← ホームに戻る</button>
 </div>
-<script src="https://rie4649.github.io/iso-kanri/tsunagari.js?v=23"></script>
+<script src="https://rie4649.github.io/iso-kanri/tsunagari.js?v=24"></script>
 <script>
 try{ TSG.renderTenken(document.getElementById("tsgTk")); }
 catch(e){ document.getElementById("tsgTk").innerHTML='<div class="err">図を読み込めませんでした。通信を確かめて、開き直してください。</div>'; }
