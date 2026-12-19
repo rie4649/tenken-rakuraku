@@ -38,6 +38,12 @@ header{background:#0f2a4a!important}
 .hnow small{display:block;font-size:13px;color:#475569;font-weight:700;letter-spacing:.05em}
 .hnow b{display:block;font-size:28px;margin-top:2px;color:#0f172a;font-feature-settings:"tnum"}.hnow b span{font-size:14px;color:#64748b;font-weight:600}
 .hnow .ng b{color:#c2410c}
+/* 版 12/19-6：ホームの数字の演出 */
+.hmtk{animation:hmtk .12s ease-out}
+@keyframes hmtk{0%{transform:translateY(-3px);opacity:.55}100%{transform:none;opacity:1}}
+.hmpop{animation:hmpop 1s ease-out}
+@keyframes hmpop{0%{text-shadow:none}30%{text-shadow:0 0 14px rgba(21,101,192,.6),0 0 26px rgba(56,189,248,.5)}100%{text-shadow:none}}
+.hnow b.hmtk,.hnow b.hmpop{display:inline-block}
 /* 版 12/16-2：上の段（午前・午後・日常点検／出発ボード） */
 @media(max-width:420px){.hnow small,.hnow em{font-size:12px;letter-spacing:0;white-space:nowrap}}
 .hamp{display:flex;justify-content:center;gap:12px;margin:4px 0 0;font-size:14px;color:#334155;font-weight:700}
@@ -52,11 +58,13 @@ header{background:#0f2a4a!important}
 .twBg.on{display:flex}
 .tw{background:#0a1628;color:#e2e8f0;border:1px solid #1e3a5f;border-radius:16px;width:100%;max-width:620px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;font-family:"Hiragino Sans","Noto Sans JP",Arial,sans-serif}
 .tw .twh{display:flex;justify-content:space-between;align-items:flex-end;padding:14px 14px 8px;font-size:22px;font-weight:800;letter-spacing:.08em}
-.tw .twh span{font-size:13px;color:#7dd3fc;font-weight:400;letter-spacing:0}
+.tw .twh span{display:block;font-size:28px;color:#fff;font-weight:900;letter-spacing:.04em;text-shadow:0 0 12px rgba(125,211,252,.5)}.tw .twh small{display:block;font-size:14px;color:#7dd3fc;font-weight:700;letter-spacing:.2em;margin-top:2px}   /* 版 12/19-4：今日の日付を大きく */
 .tw .twb{overflow:auto;padding:0 12px 6px}
 .tw .t3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .tw .t3 div{border:1px solid rgba(125,211,252,.3);border-radius:12px;padding:6px;text-align:center}
 .tw .t3 b.pop{animation:tnp 1.2s ease-out}
+.tw .t3 b.tk{animation:ttk .12s ease-out}
+@keyframes ttk{0%{transform:translateY(-4px);opacity:.6}100%{transform:none;opacity:1}}
 @keyframes tnp{0%{transform:scale(.8);text-shadow:none}35%{transform:scale(1.15);text-shadow:0 0 26px rgba(125,211,252,1),0 0 50px rgba(56,189,248,.7)}100%{transform:scale(1);text-shadow:0 0 12px rgba(125,211,252,.6)}}
 .tw .t3 small{font-size:12px;color:#94a3b8}.tw .t3 b{display:block;font-size:30px;line-height:1.1;color:#7dd3fc;text-shadow:0 0 12px rgba(125,211,252,.6)}.tw .t3 b span{font-size:13px;color:#64748b;text-shadow:none;font-weight:600}
 .tw .tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
@@ -101,7 +109,7 @@ header{background:#0f2a4a!important}
 
 <header style="position:relative;">
 <!-- 版 12/15-1：電話依頼はタイトルの横から、ホームのタイル(黄色)にうつした -->
-<h1>点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-3</span></h1>
+<h1>点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-5</span></h1>
 <p>2026年7月 点検表</p>
 </header>
 <main>
@@ -114,7 +122,7 @@ header{background:#0f2a4a!important}
 </div>
 <!-- 版 12/16-1：ホーム（見本「決まった形」）。上にいまのようす、今日の点検は文字だけ、いつも使う6つに説明、事務所確認用は小さい箱 -->
 <div class="hwrap">
-<div class="hnow" id="homeNow"><div class="hgo" onclick="showTodayWho()" role="button" tabindex="0"><small>本日の点検</small><p class="hamp"><span>午前 <b id="hnAm">―</b></span><span>午後 <b id="hnPm">―</b></span></p><em id="hnDone">日常点検 ―</em></div><button class="hbd" onclick="location.href='board.html'"><small>出発ボード</small><b id="hnLeft">―</b><i>見る ›</i></button><div class="hgo" onclick="location.href='report-list.html?v=2'" role="button" tabindex="0"><small>直っていない不具合</small><b id="hnBad">―</b></div></div>
+<div class="hnow" id="homeNow"><div class="hgo" onclick="showTodayWho()" role="button" tabindex="0"><small>本日の点検 <span id="hnDate" style="display:inline;font-size:inherit;color:#1565c0;"></span></small><p class="hamp"><span>午前 <b id="hnAm">―</b></span><span>午後 <b id="hnPm">―</b></span></p><em id="hnDone">日常点検 ―</em></div><button class="hbd" onclick="location.href='board.html'"><small>出発ボード</small><b id="hnLeft">―</b><i>見る ›</i></button><div class="hgo" onclick="location.href='report-list.html?v=2'" role="button" tabindex="0"><small>直っていない不具合</small><b id="hnBad">―</b></div></div>
 <button class="hmain" onclick="showScreen('today')">今日の点検</button>
 <div class="hg" style="margin-top:14px">
 <button class="ht tel" style="--c:#d97706" onclick="location.href='denwa.html'"><span class="tt"><svg class="hic" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span>電話依頼</span></span><p>本日の電話依頼内容</p></button>
@@ -177,7 +185,7 @@ header{background:#0f2a4a!important}
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore-compat.js"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 <script src="tk-common.js?v=1"></script>
-<script src="script.js?v=208"></script>
+<script src="script.js?v=210"></script>
 
 <script>
 /* ===== アプリとして追加(PWAインストール) ===== */
@@ -381,6 +389,6 @@ enterScreensaver();
 }
 })();
 </script>
-<div class="twBg" id="twBg" onclick="if(event.target===this)this.classList.remove('on')"><div class="tw"><div class="twh">本日の点検<span id="twDay"></span></div><div class="twb" id="twBody"></div><div class="twf"><button onclick="document.getElementById('twBg').classList.remove('on')">とじる</button></div></div></div>
+<div class="twBg" id="twBg" onclick="if(event.target===this)this.classList.remove('on')"><div class="tw"><div class="twh"><div><span id="twDay"></span><small>本日の点検</small></div></div><div class="twb" id="twBody"></div><div class="twf"><button onclick="document.getElementById('twBg').classList.remove('on')">とじる</button></div></div></div>
 </body>
 </html>

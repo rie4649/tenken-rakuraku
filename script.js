@@ -589,9 +589,15 @@ function showTodayWho(){
  if(openAt>=0) tiles.splice(Math.min(tiles.length, openAt-openAt%cols+cols), 0, det);   // くわしくは、その段のすぐ下に出す
  document.getElementById("twBody").innerHTML=h+tiles.join("")+"</div>";
  document.getElementById("twBg").classList.add("on");
- if(anim){const bs=Array.from(document.querySelectorAll("#twBody .t3 b[data-n]")), t0=performance.now();
-  const st=function(t){const p=Math.min(1,(t-t0)/1100), e=1-Math.pow(1-p,3); bs.forEach(function(b){const sp=b.querySelector("span"); b.firstChild.nodeValue=String(Math.round(+b.dataset.n*e)); if(!sp)return;}); if(p<1)requestAnimationFrame(st);};
-  requestAnimationFrame(st);}
+ if(anim){   // 版 12/19-5：1・2・3…と1つずつ数えあがって、さいごにぱっと光る
+  document.querySelectorAll("#twBody .t3 b[data-n]").forEach(function(b){
+   const n=+b.dataset.n, gap=Math.max(60,Math.min(220,1800/Math.max(1,n))); let v=0; b.classList.remove("pop"); b.firstChild.nodeValue="0";
+   if(!n){b.classList.add("pop");return;}
+   const tick=function(){ v++; b.firstChild.nodeValue=String(v); b.classList.remove("tk"); void b.offsetWidth; b.classList.add("tk");
+    if(v<n) setTimeout(tick,gap); else { b.classList.remove("tk"); void b.offsetWidth; b.classList.add("pop"); } };
+   setTimeout(tick,250);
+  });
+ }
 }
 function twToggle(v){twOpen=(twOpen===v?"":v);showTodayWho();}
 
@@ -600,11 +606,27 @@ function renderHome(){
  const vehicles=getVehicles(), data=getData(todayDay());
  // 版 12/16-2：午前・午後の台数、日常点検の台数、出発ボード（日常点検がまだの車）
  let done=0, am=0, pm=0; vehicles.forEach(function(v){const r=data[v]||{}; if(r.dailyDone||r.dailyCheck)done++; if(r.morning)am++; if(r.afternoon)pm++;});
- document.getElementById("hnAm").textContent=am;
- document.getElementById("hnPm").textContent=pm;
- document.getElementById("hnDone").textContent="日常点検 "+done+"／"+vehicles.length+"台";
- document.getElementById("hnLeft").innerHTML=(vehicles.length-done)+"<span>台まだ</span>";
- document.getElementById("hnBad").innerHTML=homeReports==null?"―":homeReports+"<span>件</span>";
+ const td=new Date(), hd=document.getElementById("hnDate"); if(hd)hd.textContent=(td.getMonth()+1)+"/"+td.getDate()+"（"+"日月火水木金土"[td.getDay()]+"）";   // 版 12/19-4：今日の日付
+ hmStep("hnAm",am,"","");
+ hmStep("hnPm",pm,"","");
+ hmStep("hnDone",done,"日常点検 ","／"+vehicles.length+"台");
+ hmStep("hnLeft",vehicles.length-done,"","<span>台まだ</span>");
+ if(homeReports==null)document.getElementById("hnBad").innerHTML="―"; else hmStep("hnBad",homeReports,"","<span>件</span>");
+}
+/* 版 12/19-6：ホームの数字も、1・2・3…と1つずつ数えあがって、さいごにぱっと光る（数が変わったときだけ） */
+const HM={};
+function hmStep(id,n,pre,suf){
+ const el=document.getElementById(id); if(!el)return;
+ const o=HM[id]||(HM[id]={v:0,to:null,t:0});
+ if(o.to===n){ if(o.v===n) el.innerHTML=pre+n+suf; return; }
+ o.to=n; clearTimeout(o.t);
+ const diff=Math.abs(n-o.v), dir=n>o.v?1:-1, gap=Math.max(25,Math.min(160,1600/Math.max(1,diff))), step=Math.max(1,Math.round(diff/(1600/gap)));
+ const tick=function(){
+  if(o.v!==n){ o.v+=dir*step; if((dir>0&&o.v>n)||(dir<0&&o.v<n))o.v=n; }
+  el.innerHTML=pre+o.v+suf; el.classList.remove("hmtk"); void el.offsetWidth; el.classList.add("hmtk");
+  if(o.v!==n) o.t=setTimeout(tick,gap); else { el.classList.remove("hmtk","hmpop"); void el.offsetWidth; el.classList.add("hmpop"); }
+ };
+ o.t=setTimeout(tick,200);
 }
 function loadHomeNumbers(){
  // 直っていない不具合（未対応・検討中）
