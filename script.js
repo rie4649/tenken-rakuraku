@@ -611,7 +611,7 @@ function renderHome(){
  hmStep("hnPm",pm,"","");
  hmStep("hnDone",done,"日常点検 ","／"+vehicles.length+"台");
  hmStep("hnLeft",vehicles.length-done,"","<span>台まだ</span>");
- if(homeReports==null)document.getElementById("hnBad").innerHTML="―"; else hmStep("hnBad",homeReports,"","<span>件</span>");
+ rotBuild();
 }
 /* 版 12/19-6：ホームの数字も、1・2・3…と1つずつ数えあがって、さいごにぱっと光る（数が変わったときだけ） */
 const HM={};
@@ -628,13 +628,88 @@ function hmStep(id,n,pre,suf){
  };
  o.t=setTimeout(tick,200);
 }
+let homeOld=0;
 function loadHomeNumbers(){
- // 直っていない不具合（未対応・検討中）
+ // 直っていない不具合（未対応・検討中）。7日以上たったものも数える
  tenkenDB.ref("reports").once("value").then(function(s){
-  const all=s.val()||{}; let n=0;
-  Object.keys(all).forEach(function(k){const r=all[k]||{}; if(r.status==="未対応"||r.status==="検討中")n++;});
-  homeReports=n; renderHome();
+  const all=s.val()||{}; let n=0, o=0;
+  Object.keys(all).forEach(function(k){const r=all[k]||{}; if(r.status==="未対応"||r.status==="検討中"||(!r.status)){n++; const t=r.createdAt||0; if(t&&(Date.now()-t)/864e5>=7)o++;}});
+  homeReports=n; homeOld=o; renderHome();
  }).catch(function(){});
+ rotLoad();
+}
+
+/* ===== 版 12/19-6：3つ目の札に、いろいろな情報を4秒ごとに流す ===== */
+const ROT={i:-1,t:0,list:[],pick:null,gai:null,radar:null,board:null};
+const rotEsc=function(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+const rotYmd=function(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
+const rotMd=function(ds){const t=new Date(String(ds).replace(/\//g,"-")+"T00:00:00");return isNaN(t)?String(ds):(t.getMonth()+1)+"/"+t.getDate()+"（"+"日月火水木金土"[t.getDay()]+"）";};
+const rotDays=function(ds){const t=new Date(String(ds).replace(/\//g,"-")+"T00:00:00"), n=new Date(); n.setHours(0,0,0,0); return Math.round((t-n)/864e5);};
+function rotCache(k,ms,v){try{if(v!==undefined){localStorage.setItem(k,JSON.stringify({at:Date.now(),v:v}));return v;} const c=JSON.parse(localStorage.getItem(k)||"null"); return c&&Date.now()-c.at<ms?c.v:undefined;}catch(e){return undefined;}}
+function rotBuild(){
+ const L=[];
+ if(homeReports!=null&&homeReports>0)L.push({t:"直っていない不具合",n:homeReports,u:"件",c:"o",s:homeOld?"7日以上たった "+homeOld+"件":"",go:"report-list.html?v=2"});
+ try{ const m=(window.TKC&&TKC.cached&&TKC.cached())||{}, sh=m.shaken||{}; let best=null;
+  Object.keys(sh).forEach(function(v){const d=rotDays(sh[v]); if(d>=0&&d<=60&&(!best||d<best.d))best={v:v,d:d,ds:sh[v]};});
+  if(best)L.push({t:"車検が近い",x:best.v,c:"y",s:rotMd(best.ds)+"　あと"+best.d+"日",go:"board.html"});
+ }catch(e){}
+ if(ROT.pick&&ROT.pick.n>0)L.push({t:"引き取りの依頼",n:ROT.pick.n,u:"件",pre:"未回収 ",c:"o",s:ROT.pick.u?"大至急・至急 "+ROT.pick.u+"件":"",go:"denwa.html"});
+ if(ROT.gai)L.push({t:"外注の予定",x:ROT.gai.name,c:"bl",s:rotMd(ROT.gai.date)+(rotDays(ROT.gai.date)===0?"　きょう":"　あと"+rotDays(ROT.gai.date)+"日"),go:"https://rie4649.github.io/gaichu-schedule/"});
+ if(ROT.radar&&ROT.radar.hi)L.push({t:"関根レーダー　要警戒",x:ROT.radar.text,tx:1,c:"y",s:ROT.radar.from||"",go:"daily.html"});
+ if(ROT.board)L.push({t:"社内掲示板　きょう",x:ROT.board,tx:1,c:"bl",s:"",go:"https://rie4649.github.io/shanai-keijiban/"});
+ ROT.list=L;
+ const dots=document.getElementById("rDots"); if(dots)dots.innerHTML=L.length>1?L.map(function(_,i){return "<i"+(i===ROT.i?" class='on'":"")+"></i>";}).join(""):"";
+ if(ROT.i<0&&L.length){ROT.i=0;rotShow(true);clearInterval(ROT.t);ROT.t=setInterval(rotNext,4000);}
+ else if(!L.length){const b=document.getElementById("rsBox"); if(b&&homeReports!=null)b.innerHTML="<small>直っていない不具合</small><b>0<span>件</span></b>";}
+}
+function rotShow(first){
+ const L=ROT.list, x=L[ROT.i]; if(!x)return;
+ const box=document.getElementById("rsBox"); if(!box)return;
+ const put=function(){
+  box.className="rs"; void box.offsetWidth;
+  box.innerHTML="<small>"+rotEsc(x.t)+"</small>"+(x.n!=null?"<b class='"+x.c+"'>"+(x.pre?"<span style='font-size:15px'>"+rotEsc(x.pre)+"</span>":"")+"<span id='rsN' style='font-size:inherit;color:inherit'>0</span><span>"+x.u+"</span></b>":"<b class='"+x.c+(x.tx?" tx":"")+"'>"+rotEsc(x.x)+"</b>")+(x.s?"<em>"+rotEsc(x.s)+"</em>":"");
+  document.querySelectorAll("#rDots i").forEach(function(d,i){d.className=i===ROT.i?"on":"";});
+  if(x.n!=null){ const el=document.getElementById("rsN"); let v=0; const n=x.n, gap=Math.max(30,Math.min(150,1300/n)), st=Math.max(1,Math.round(n/(1300/gap)));
+   const tk=function(){ if(!el.isConnected)return; v=Math.min(n,v+st); el.textContent=v; el.classList.remove("hmtk"); void el.offsetWidth; el.classList.add("hmtk"); if(v<n)setTimeout(tk,gap); else {el.classList.remove("hmtk"); void el.offsetWidth; el.classList.add("hmpop");} };
+   setTimeout(tk,150); }
+ };
+ if(first){put();return;}
+ box.classList.add("out"); setTimeout(put,330);
+}
+function rotNext(){ if(ROT.list.length<2){ if(ROT.list.length===1&&ROT.i!==0){ROT.i=0;rotShow();} return; } ROT.i=(ROT.i+1)%ROT.list.length; rotShow(); }
+function hRotGo(){ const x=ROT.list[ROT.i]; location.href=x?x.go:"report-list.html?v=2"; }
+function rotLoad(){
+ const today=rotYmd(new Date());
+ let fs=null; try{ fs=firebase.app("sekine").firestore(); }catch(e){}
+ // 引き取りの依頼：未回収の数。朝と昼の1回ずつだけ読む（版 12/19-7）
+ const slot=today+(new Date().getHours()>=12?"_pm":"_am"), pc=rotCache("tkRotPick",86400000*2);
+ if(pc&&pc.slot===slot){ROT.pick=pc;rotBuild();}
+ else if(fs){ const from=new Date(); from.setMonth(from.getMonth()-1);
+  if(pc){ROT.pick=pc;rotBuild();}   // 読み直すまでは前の数を出しておく
+  fs.collection("phoneRequests").where("requestDate",">=",rotYmd(from)).get().then(function(snap){
+   let n=0,u=0; snap.forEach(function(d){const r=d.data()||{}, c=r.contents||[];
+    if(c.indexOf("引き取り希望")<0||r.status==="対応済み"||r.pickupResult==="done")return;
+    if(!r.pickupResult&&String(r.requestDate||"")<="2026-12-11")return;
+    n++; if(r.urgency==="大至急"||r.urgency==="至急")u++;});
+   ROT.pick=rotCache("tkRotPick",0,{n:n,u:u,slot:slot}); rotBuild();
+  }).catch(function(){}); }
+ // 社内掲示板：きょうの掲示。お昼（12時）すぎに1日1回だけ読む（版 12/19-7）
+ const bc=rotCache("tkRotBoard",86400000*2);
+ if(bc&&bc.day===today){ROT.board=bc.m;rotBuild();}
+ else if(fs&&new Date().getHours()>=12){ fs.collection("keijiban").doc("today").get().then(function(d){const v=d.exists?d.data():{}, m=String(v.message||"").trim();
+   const dd=String(v.date||"").replace(/\//g,"-"), ok=m&&m!=="特に報告なし"&&(dd.indexOf(today)===0||rotYmd(new Date(dd))===today);
+   ROT.board=ok?m.slice(0,60):""; rotCache("tkRotBoard",0,{day:today,m:ROT.board}); rotBuild();}).catch(function(){}); }
+ // 外注スケジュール：きょうから先でいちばん近い1件（1日おぼえる）
+ const gk="tkRotGai_"+today, ga=rotCache(gk,86400000);
+ if(ga!==undefined){ROT.gai=ga;rotBuild();}
+ else{ try{
+  let app; try{app=firebase.app("gaichu");}catch(e){app=firebase.initializeApp({apiKey:"AIzaSyBziXuFLpPPOoBoL1rz-1xLd3PUhTxBaO0",authDomain:"gaichu-shedule.firebaseapp.com",databaseURL:"https://gaichu-shedule-default-rtdb.firebaseio.com",projectId:"gaichu-shedule",storageBucket:"gaichu-shedule.firebasestorage.app",messagingSenderId:"93773507733",appId:"1:93773507733:web:2fce361b242929a15b3f9c"},"gaichu");}
+  app.database().ref("schedules").orderByChild("date").startAt(today).limitToFirst(1).once("value").then(function(s){
+   let x=null; s.forEach(function(c){const v=c.val()||{}; if(v.date&&v.date>=today)x={name:v.contractor||"外注",date:v.date};});
+   ROT.gai=rotCache(gk,0,x); rotBuild();}).catch(function(){});
+ }catch(e){} }
+ // 関根レーダー：日常点検と同じ札のおぼえ(その日)を使う。要警戒の日だけ出す
+ try{ const c=JSON.parse(localStorage.getItem("rdNote_tenken_"+new Date().getFullYear()+"_"+(new Date().getMonth()+1)+"_"+new Date().getDate())||"null"); if(c){ROT.radar=c;rotBuild();} }catch(e){}
 }
 
 function saveToday(){
