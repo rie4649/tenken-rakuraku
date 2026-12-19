@@ -5,84 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>取引先</title>
 <style>
-body{background:#eef3f8;padding:0;margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic",sans-serif;padding-bottom:120px}
-header{background:#1565c0;color:white;padding:24px 10px;text-align:center}
-header h1{font-size:30px;margin:0}
-header p{margin:6px 0 0;font-size:15px}
-.backBtn{width:92%;max-width:780px;margin:16px auto 8px;display:block;padding:16px;border:none;border-radius:16px;background:#555;color:white;font-size:22px;font-weight:bold}
-.viewTabs{display:flex;gap:8px;max-width:780px;margin:0 auto 4px;padding:0 12px}
-.viewTab{flex:1;padding:14px;border:none;border-radius:12px;background:#dbe7f5;color:#1565c0;font-size:18px;font-weight:bold}
-.viewTab.active{background:#1565c0;color:white}
-.ctItem{background:white;border-radius:12px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.ctComp{font-size:17px;font-weight:bold;color:#333}
-.ctRow{border-bottom:1px dashed #e2e8f0;padding:6px 0;font-size:14px;color:#444}
-.ctSheet{background:#e0f2fe;color:#0369a1;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:bold}
-.ctRoute{font-weight:bold}
-.ctNote{color:#b45309;font-size:12px;margin-top:2px}
+/* 版 12/19-2：出発ボードの見た目（紺と水色）。取引先だけで、電子・紙マニフェストと品名・処分先もわかる */
+body{background:#0a1628;color:#e2e8f0;padding:0;margin:0;font-family:"Hiragino Sans","Noto Sans JP","Yu Gothic",sans-serif;padding-bottom:120px}
 .wrap{max-width:780px;margin:0 auto;padding:0 12px}
-.clSearch{width:100%;font-size:18px;padding:14px;border:1px solid #bbb;border-radius:12px;box-sizing:border-box;margin:8px 0}
-.kanaIdx{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
-.kanaBtn{padding:9px 13px;border:none;border-radius:10px;background:#dbe7f5;color:#1565c0;font-size:16px;font-weight:bold}
-.kanaBtn.active{background:#1565c0;color:white}
-.clItem{background:white;border-radius:12px;padding:14px 16px;margin-bottom:8px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
-.clName{font-size:18px;font-weight:bold;color:#333}
-.clYomi{font-size:12px;color:#999}
-.clAddr{font-size:14px;color:#555;margin-top:4px}
-.clMemo{font-size:13px;color:#8a6d3b;background:#fdf6e3;border-radius:8px;padding:6px 8px;margin-top:6px}
-.clBtns{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
-.clBtn{flex:1;min-width:120px;display:block;padding:12px;border-radius:12px;font-size:16px;font-weight:bold;text-align:center;text-decoration:none;color:white}
-.clTel{background:#2e9d45}
-.clMap{background:#1565c0}
-.clRoute{background:#e67e22}
-.loading{text-align:center;font-size:19px;color:#666;margin-top:30px}
-.count{font-size:13px;color:#888;margin:4px 0}
+.hd{max-width:780px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-end;padding:16px 12px 8px}
+.hd b{font-size:24px;letter-spacing:.08em}.hd small{opacity:.55;font-size:11px;margin-left:8px;font-weight:normal;letter-spacing:0}
+.hd .n{font-size:36px;font-weight:800;color:#7dd3fc;text-shadow:0 0 12px rgba(125,211,252,.6);line-height:1}.hd .n span{font-size:13px;color:#94a3b8;text-shadow:none;margin-left:3px;font-weight:600}
+.sub0{max-width:780px;margin:0 auto;padding:0 12px 6px;font-size:12px;color:#64748b}
+.clSearch{width:100%;font-size:17px;padding:12px;border:1px solid rgba(125,211,252,.35);border-radius:12px;box-sizing:border-box;margin:4px 0 8px;background:rgba(255,255,255,.03);color:#fff}
+.clSearch::placeholder{color:#64748b}
+.kanaIdx{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:0 0 10px}
+.kanaBtn{padding:9px 0;border:1px solid rgba(125,211,252,.45);border-radius:10px;background:rgba(125,211,252,.06);color:#e0f2fe;font-size:19px;font-weight:900;font-family:inherit}
+.kanaBtn.small{font-size:14px}
+.kanaBtn.active{background:#0ea5e9;color:#fff;border-color:#7dd3fc;box-shadow:0 0 12px rgba(125,211,252,.6)}
+#routeModeBtn{width:100%;padding:12px;border:1px solid #22c55e;border-radius:12px;background:rgba(34,197,94,.1);color:#bbf7d0;font-size:16px;font-weight:800;box-shadow:0 0 12px rgba(34,197,94,.3);margin:0 0 10px;font-family:inherit}
+#routeModeBtn.on{background:#22c55e;color:#0a1628}
+.mfF{display:flex;gap:6px;align-items:center;margin:0 0 10px;flex-wrap:wrap}.mfF small{font-size:12px;color:#64748b;margin-right:2px}
+.mfF button{font-size:13px;font-weight:800;border-radius:999px;padding:4px 14px;border:1px solid #334155;color:#94a3b8;background:transparent;font-family:inherit}
+.mfF button.e{border-color:#38bdf8;color:#7dd3fc}.mfF button.p{border-color:#f59e0b;color:#fcd34d}.mfF button.w{border-color:#a78bfa;color:#c4b5fd}
+.mfF button.on{color:#0a1628}.mfF button.e.on{background:#38bdf8}.mfF button.p.on{background:#f59e0b}.mfF button.w.on{background:#a78bfa}
+.count{font-size:12.5px;color:#64748b;margin:0 0 6px}
+.clItem{border-radius:12px;padding:12px;margin-bottom:8px;background:rgba(255,255,255,.04);border:1px solid #334155}
+.clItem.e{border-color:#38bdf8;box-shadow:0 0 12px rgba(56,189,248,.22)}.clItem.p{border-color:#f59e0b;box-shadow:0 0 12px rgba(245,158,11,.2)}.clItem.w{border-color:#a78bfa;box-shadow:0 0 12px rgba(167,139,250,.22)}
+.clTop{display:flex;align-items:flex-start;gap:8px}
+.clName{font-size:17px;font-weight:800;color:#f1f5f9;flex:1;min-width:0;overflow-wrap:anywhere}
+.tg{flex:none;font-size:12px;font-weight:800;border-radius:6px;padding:2px 8px;letter-spacing:.1em;border:1px solid}
+.tg.e{background:rgba(56,189,248,.15);color:#7dd3fc;border-color:#38bdf8}.tg.p{background:rgba(245,158,11,.15);color:#fcd34d;border-color:#f59e0b}.tg.w{background:rgba(167,139,250,.15);color:#c4b5fd;border-color:#a78bfa}
+.clYomi{font-size:11px;color:#64748b}
+.clAddr{font-size:13px;color:#94a3b8;margin-top:3px}
+.clMemo{font-size:12.5px;color:#fcd34d;margin-top:4px}
+.mfL{margin-top:7px;border-top:1px solid #1e293b;padding-top:6px;font-size:14px;color:#cbd5e1}
+.mfL div+div{border-top:1px dashed #1e293b;margin-top:4px;padding-top:4px}
+.mfL b{color:#fff}.mfL i{font-style:normal;color:#7dd3fc;margin:0 4px}.mfL small{color:#64748b;margin-left:6px}
+.mfMore{display:inline-block;font-size:12.5px;color:#7dd3fc;margin-top:4px;background:none;border:none;padding:0;font-family:inherit}
+.clBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:9px}
+.clBtn{display:block;padding:10px 2px;border-radius:10px;font-size:14px;font-weight:800;text-align:center;text-decoration:none;border:1px solid #7dd3fc;color:#e0f2fe;background:rgba(125,211,252,.08)}
+.loading{text-align:center;font-size:16px;color:#94a3b8;margin-top:30px}
+.backBtn{margin:16px 0 0;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:10px;padding:10px 16px;font-size:15px;font-family:inherit}
 /* 運搬ルート作成 */
-#routeModeBtn{width:100%;padding:14px;border:none;border-radius:12px;background:white;color:#1565c0;font-size:18px;font-weight:bold;box-shadow:0 1px 4px rgba(0,0,0,.08);margin:4px 0 10px}
-#routeModeBtn.on{background:#1565c0;color:white}
-.clItem.routeSel{border:3px solid #1565c0;background:#e8f1fb}
-.routeBadge{min-width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;background:#eef3f8;color:#94a3b8;flex-shrink:0}
-.routeBadge.num{background:#1565c0;color:white}
+.clItem.routeSel{border:2px solid #22c55e;background:rgba(34,197,94,.1)}
+.routeBadge{min-width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:bold;border:1px solid #334155;color:#64748b;flex-shrink:0}
+.routeBadge.num{background:#22c55e;color:#0a1628;border-color:#22c55e}
 .routeCard{display:flex;align-items:center;gap:12px;cursor:pointer}
 .routeCard .rcInfo{flex:1;min-width:0}
-#routeBar{display:none;position:fixed;left:0;right:0;bottom:0;background:white;box-shadow:0 -2px 12px rgba(0,0,0,.2);padding:12px 14px 22px;z-index:90;border-radius:16px 16px 0 0}
+#routeBar{display:none;position:fixed;left:0;right:0;bottom:0;background:#0f1d33;border-top:1px solid #22c55e;box-shadow:0 -2px 16px rgba(0,0,0,.5);padding:12px 14px 22px;z-index:90;border-radius:16px 16px 0 0}
 #routeBar.show{display:block}
 .rbInner{max-width:780px;margin:0 auto}
-.rbStatus{font-size:16px;font-weight:bold;color:#1565c0;margin-bottom:8px}
+.rbStatus{font-size:15px;font-weight:bold;color:#bbf7d0;margin-bottom:8px}
 .rbBtns{display:flex;gap:8px}
-.rbBtns button{padding:15px 6px;border:none;border-radius:12px;font-size:16px;font-weight:bold}
-.rbOpen{flex:2;background:#1565c0;color:white}
-.rbSub{flex:1;background:#dbe7f5;color:#1565c0}
+.rbBtns button{padding:14px 6px;border-radius:12px;font-size:15px;font-weight:bold;font-family:inherit}
+.rbOpen{flex:2;background:#22c55e;color:#0a1628;border:none}
+.rbSub{flex:1;background:transparent;color:#cbd5e1;border:1px solid #334155}
 body.routeOpen{padding-bottom:180px}
-#routeToast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#333;color:white;padding:12px 22px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:200;white-space:nowrap}
+#routeToast{position:fixed;bottom:110px;left:50%;transform:translateX(-50%);background:#1e293b;border:1px solid #334155;color:white;padding:12px 22px;border-radius:999px;font-size:15px;opacity:0;pointer-events:none;transition:.25s;z-index:200;white-space:nowrap}
 #routeToast.show{opacity:1}
+.viewTabs,#contractsView{display:none!important}
 </style>
 </head>
 <body>
-<header>
-<h1>🏢 取引先<span style="font-size:11px;font-weight:normal;opacity:.7;margin-left:8px;">版 12/19-1</span></h1>
-<p>登録・修正は「共通マスタ管理」アプリから</p>
-</header>
-<button class="backBtn" onclick="location.href='index.html'">← 戻る</button>
+<div class="hd"><div><b>取引先</b><small>版 12/19-2</small></div><div class="n" id="clCount">―</div></div>
+<div class="sub0">登録・修正は「共通マスタ管理」アプリから</div>
 <!-- 版 12/19-1：点検ラクラクでは「契約（処分先）」の切りかえは出さない(取引先だけ) -->
-<div class="viewTabs" style="display:none">
-<button class="viewTab active" id="viewTabClients" onclick="switchView('clients')">🏢 取引先</button>
-<button class="viewTab" id="viewTabContracts" onclick="switchView('contracts')">📋 契約（処分先）</button>
+<div class="viewTabs">
+<button class="viewTab active" id="viewTabClients" onclick="switchView('clients')">取引先</button>
+<button class="viewTab" id="viewTabContracts" onclick="switchView('contracts')">契約（処分先）</button>
 </div>
 <div class="wrap" id="clientsView">
-<input type="text" id="clSearchBox" class="clSearch" placeholder="🔍 会社名・よみがな・電話で検索" oninput="drawClients()">
+<input type="text" id="clSearchBox" class="clSearch" placeholder="会社名・よみがな・電話で検索" oninput="drawClients()">
 <div class="kanaIdx" id="kanaIdx"></div>
-<button id="routeModeBtn" onclick="toggleRouteMode()">🗺 運搬ルート作成（①出発地から回る順に選ぶ）</button>
-<div class="count" id="clCount"></div>
+<button id="routeModeBtn" onclick="toggleRouteMode()">運搬ルート作成（①出発地から回る順に選ぶ）</button>
+<div class="mfF" id="mfF"></div>
 <div id="clList"><div class="loading">読み込み中...</div></div>
+<button class="backBtn" onclick="location.href='index.html'">← ホームに戻る</button>
 </div>
 
 <div id="routeBar">
 <div class="rbInner">
 <div class="rbStatus" id="rbStatus">① 出発地の取引先をタップ</div>
 <div class="rbBtns">
-<button class="rbOpen" id="rbOpenBtn" style="display:none" onclick="openRouteMap()">🗺 Googleマップで開く</button>
+<button class="rbOpen" id="rbOpenBtn" style="display:none" onclick="openRouteMap()">地図で開く</button>
 <button class="rbSub" onclick="clearRouteSel()">選び直す</button>
-<button class="rbSub" onclick="toggleRouteMode()">✕ 終了</button>
+<button class="rbSub" onclick="toggleRouteMode()">終了</button>
 </div>
 </div>
 </div>
@@ -146,43 +149,74 @@ const box=document.getElementById("kanaIdx");
 const labels=[""].concat(KANA_ROWS.map(function(r){return r.label;})).concat(["他"]);
 box.innerHTML=labels.map(function(l){
 const label=(l==="")?"全て":l;
-return '<button class="kanaBtn'+(kanaFilter===l?" active":"")+'" onclick="setKana(\''+l+'\')">'+label+'</button>';
+return '<button class="kanaBtn'+(l===""||l==="他"?" small":"")+(kanaFilter===l?" active":"")+'" onclick="setKana(\''+l+'\')">'+label+'</button>';
 }).join("");
 }
+/* 版 12/19-2：マニフェスト(電子・紙・両方)でしぼる。品名と処分先は契約マスタから1日1回だけ読む */
+let mfOnly="", mfCt=null, mfOpen={};
+const MF_CLS={"電子":"e","紙":"p","両方":"w"};
+window.setMfOnly=function(v){mfOnly=(mfOnly===v?"":v);drawMfF();drawClients();};
+function drawMfF(){
+document.getElementById("mfF").innerHTML='<small>マニフェストでしぼる</small>'+["電子","紙","両方"].map(function(v){return '<button class="'+MF_CLS[v]+(mfOnly===v?" on":"")+'" onclick="setMfOnly(\''+v+'\')">'+v+'</button>';}).join("");
+}
+function mfStat(name){if(!mfData||!mfData.items||!mfData.items.length)return "";const i=MfKubun.info([name],mfData);return i.s||"";}
+function mfLines(name){
+if(!mfCt)return [];
+const k=MfKubun.norm(name);
+if(k.length<2)return [];
+const same=mfCt.filter(function(c){return MfKubun.norm(c.company)===k;});
+if(same.length)return same;
+return mfCt.filter(function(c){const n=MfKubun.norm(c.company);return n.length>=4&&k.length>=4&&(n.indexOf(k)===0||k.indexOf(n)===0);});   // 支店名などが付いているとき
+}
+function loadMfCt(){
+const ck="tkMfCt_"+new Date().toDateString();
+try{const c=localStorage.getItem(ck);if(c){mfCt=JSON.parse(c);drawClients();return;}}catch(e){}
+fsdb.collection("master_contracts").get().then(function(snap){
+mfCt=snap.docs.map(function(d){return d.data();}).filter(function(c){return !c.isMemo&&c.company;}).map(function(c){return {company:c.company,route:c.route||"",disposer:c.disposer||"",sheet:c.sheet||"",content:c.content||"",note:c.note||""};});
+try{Object.keys(localStorage).forEach(function(k){if(k.indexOf("tkMfCt_")===0)localStorage.removeItem(k);});localStorage.setItem(ck,JSON.stringify(mfCt));}catch(e){}
+drawClients();
+}).catch(function(){});
+}
+window.toggleMfMore=function(id){mfOpen[id]=!mfOpen[id];drawClients();};
 window.setKana=function(l){kanaFilter=l;drawKanaIdx();drawClients();};
 function drawClients(){
 const q=(document.getElementById("clSearchBox").value||"").trim();
 let list=clients;
 if(kanaFilter)list=list.filter(function(c){return kanaRowOf(c.yomi)===kanaFilter;});
+if(mfOnly)list=list.filter(function(c){return mfStat(c.name)===mfOnly;});
 if(q)list=list.filter(function(c){
 return (c.name||"").includes(q)||(c.yomi||"").includes(q)||(c.tel||"").includes(q);
 });
-document.getElementById("clCount").textContent=list.length+"社";
+document.getElementById("clCount").innerHTML=list.length+"<span>社</span>";
 const box=document.getElementById("clList");
 if(!list.length){box.innerHTML='<div class="loading">該当する取引先がありません</div>';return;}
 box.innerHTML="";
 list.forEach(function(c){
 const item=document.createElement("div");
-item.className="clItem";
+const st=mfStat(c.name);
+item.className="clItem"+(st&&!routeMode?" "+MF_CLS[st]:"");
 if(routeMode){
 const order=routeSel.indexOf(c.id);
 const sel=order>=0;
 if(sel)item.classList.add("routeSel");
 item.innerHTML="<div class='routeCard' onclick=\"toggleRouteSel('"+c.id+"')\">"+
 "<div class='rcInfo'><div class='clName'>"+escapeText(c.name||"")+"</div>"+
-"<div class='clAddr'>"+(c.address?"📍 "+escapeText(c.address):"⚠ 住所未登録（会社名で検索されます）")+"</div></div>"+
+"<div class='clAddr'>"+(c.address?escapeText(c.address):"住所未登録（会社名で検索されます）")+"</div></div>"+
 "<div class='routeBadge"+(sel?" num":"")+"'>"+(sel?String.fromCharCode(0x2460+order):"")+"</div></div>";
 box.appendChild(item);
 return;
 }
 let btns="";
-if(c.tel)btns+="<a class='clBtn clTel' href='tel:"+escapeText(c.tel)+"'>📞 "+escapeText(c.tel)+"</a>";
-if(c.address)btns+="<a class='clBtn clMap' href='https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(c.address)+"' target='_blank' rel='noopener'>🗺 地図を開く</a>";
-if(c.address)btns+="<a class='clBtn clRoute' href='https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(ROUTE_HOME_ADDRESS)+"&destination="+encodeURIComponent(c.address)+"&travelmode=driving' target='_blank' rel='noopener'>🚚 会社からルート</a>";
-item.innerHTML="<div class='clName'>"+escapeText(c.name||"")+" "+mfHtml([c.name],false)+"</div>"+
+if(c.tel)btns+="<a class='clBtn' href='tel:"+escapeText(c.tel)+"'>電話</a>";
+if(c.address)btns+="<a class='clBtn' href='https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(c.address)+"' target='_blank' rel='noopener'>地図を開く</a>";
+if(c.address)btns+="<a class='clBtn' href='https://www.google.com/maps/dir/?api=1&origin="+encodeURIComponent(ROUTE_HOME_ADDRESS)+"&destination="+encodeURIComponent(c.address)+"&travelmode=driving' target='_blank' rel='noopener'>会社からルート</a>";
+const L=mfLines(c.name), all=!!mfOpen[c.id], show=all?L:L.slice(0,1);
+const mf=L.length?"<div class='mfL'>"+show.map(function(t){return "<div><b>"+escapeText(itemOf(t)||"（品名なし）")+"</b><i>→</i>"+escapeText(dispOf(t)||"（処分先不明）")+(all&&t.content?"<small>契約 "+escapeText(contractContentDisp(t.content))+"</small>":"")+(all&&t.note?"<small>"+escapeText(t.note)+"</small>":"")+"</div>";}).join("")+"</div>"+
+ (L.length>1||(L.length&&!all)?"<button class='mfMore' onclick=\"toggleMfMore('"+c.id+"')\">"+(all?"とじる ▲":(L.length>1?"ほか "+(L.length-1)+"件 ▼":"くわしく ▼"))+"</button>":""):"";
+item.innerHTML="<div class='clTop'><div class='clName'>"+escapeText(c.name||"")+"</div>"+(st?"<span class='tg "+MF_CLS[st]+"'>"+st+"</span>":"")+"</div>"+
 (c.yomi?"<div class='clYomi'>"+escapeText(c.yomi)+"</div>":"")+
-(c.address?"<div class='clAddr'>📍 "+escapeText(c.address)+"</div>":"")+
-(c.memo?"<div class='clMemo'>📝 "+escapeText(c.memo)+"</div>":"")+
+(c.address?"<div class='clAddr'>"+escapeText(c.address)+"</div>":"")+
+(c.memo?"<div class='clMemo'>"+escapeText(c.memo)+"</div>":"")+mf+
 (btns?"<div class='clBtns'>"+btns+"</div>":"");
 box.appendChild(item);
 });
@@ -191,7 +225,7 @@ let contractsData=null;
 /* 電子・紙マニフェストの区分(manifest-kubun.js)。マスタ管理で入れたものを見るだけ。読み取りは1件 */
 let mfData=null,mfFilter=null;
 window.setMf=function(v){mfFilter=v;drawContracts();};
-function loadMf(){return MfKubun.load(fsdb).then(function(d){mfData=d;drawClients();if(contractsData!==null)drawContracts();}).catch(function(e){console.error(e);});}
+function loadMf(){return MfKubun.load(fsdb).then(function(d){mfData=d;drawClients();}).catch(function(e){console.error(e);});}
 function mfHtml(names,big){if(!mfData||!mfData.items||!mfData.items.length)return "";const i=MfKubun.info(names,mfData);return i.s?MfKubun.badge(i,big):"";}
 let companyYomi={};
 let dispFilter="";
@@ -332,6 +366,7 @@ const sk=ctSheetFilter.slice(2);
 list=list.filter(function(c){return ctNorm(c.sheet||"")===sk;});
 }
 if(ctKanaFilter)list=list.filter(function(c){return ctKanaOf(c.company)===ctKanaFilter;});
+if(mfOnly)list=list.filter(function(c){return mfStat(c.name)===mfOnly;});
 if(q)list=list.filter(function(c){
 return (c.company||"").includes(q)||(c.route||"").includes(q)||(c.content||"").includes(q)||(c.sheet||"").includes(q)||yomiOf(c.company).includes(q);
 });
@@ -408,7 +443,7 @@ routeMode=!routeMode;
 routeSel=[];
 document.getElementById("routeModeBtn").classList.toggle("on",routeMode);
 document.getElementById("routeModeBtn").textContent=
-routeMode?"🗺 ルート作成中（もう一度押すと終了）":"🗺 運搬ルート作成（①出発地から回る順に選ぶ）";
+routeMode?"ルート作成中（もう一度押すと終了）":"運搬ルート作成（①出発地から回る順に選ぶ）";
 document.getElementById("routeBar").classList.toggle("show",routeMode);
 document.body.classList.toggle("routeOpen",routeMode);
 updateRouteStatus();
@@ -432,9 +467,9 @@ const i=routeSel.indexOf(id);
 if(i>=0){
 routeSel.splice(i,1);
 }else{
-if(routeSel.length>=ROUTE_MAX){routeToast("⚠️ 一度に選べるのは"+ROUTE_MAX+"件までです");return;}
+if(routeSel.length>=ROUTE_MAX){routeToast("一度に選べるのは"+ROUTE_MAX+"件までです");return;}
 const c=clients.find(function(x){return x.id===id;});
-if(c&&!c.address)routeToast("⚠ 住所未登録のため会社名で検索されます");
+if(c&&!c.address)routeToast("住所未登録のため会社名で検索されます");
 routeSel.push(id);
 }
 updateRouteStatus();
@@ -472,8 +507,10 @@ document.getElementById("clList").innerHTML='<div class="loading">読み込み�
 }
 document.addEventListener("DOMContentLoaded",function(){
 drawKanaIdx();
+drawMfF();
 loadClientsData();
 loadMf();
+loadMfCt();
 /* 版 12/19-1：処分先の画面は開かない */
 });
 document.addEventListener("visibilitychange",function(){

@@ -47,19 +47,28 @@ header{background:#0f2a4a!important}
 .hbd small{color:#1d4ed8!important}.hbd b{color:#c2410c!important}.hbd i{display:block;font-style:normal;font-size:12.5px;color:#1d4ed8;font-weight:700}
 /* 版 12/16-3：上の段の左と右も押せる（だれが点検したか／不具合報告の一覧） */
 .hgo{cursor:pointer}.hgo:hover{background:#f6f9fd}.hgo:active{background:#eef4ff}
-.twBg{position:fixed;inset:0;background:rgba(15,23,42,.5);display:none;align-items:center;justify-content:center;z-index:900;padding:14px}
+/* 版 12/19-1：「本日の点検」を出発ボードの見た目に（紺と水色・車の札が4列・点検したところだけ緑） */
+.twBg{position:fixed;inset:0;background:rgba(2,6,15,.7);display:none;align-items:center;justify-content:center;z-index:900;padding:10px}
 .twBg.on{display:flex}
-.tw{background:#fff;border-radius:14px;width:100%;max-width:560px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
-.tw .twh{background:#0f2a4a;color:#fff;padding:12px 16px;font-size:17px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
-.tw .twh span{font-size:13px;opacity:.8;font-weight:400}
-.tw .twb{overflow:auto}
-.tw table{width:100%;border-collapse:collapse;font-size:14px}
-.tw th{background:#f1f5f9;color:#475569;font-weight:700;padding:8px 4px;position:sticky;top:0}
-.tw td{border-top:1px solid #eef2f6;padding:8px 4px;text-align:center}
-.tw td.c{text-align:left;padding-left:14px;font-weight:700;color:#0f172a}
-.tw .ok{color:#15803d;font-weight:600}.tw .no{color:#b6bec9}
-.tw .twf{padding:10px;text-align:center;border-top:1px solid #e5eaf0}
-.tw .twf button{font-size:16px;padding:9px 30px;border-radius:10px;border:1px solid #0f2a4a;background:#fff;color:#0f2a4a;font-weight:700;cursor:pointer}
+.tw{background:#0a1628;color:#e2e8f0;border:1px solid #1e3a5f;border-radius:16px;width:100%;max-width:620px;max-height:90vh;display:flex;flex-direction:column;overflow:hidden;font-family:"Hiragino Sans","Noto Sans JP",Arial,sans-serif}
+.tw .twh{display:flex;justify-content:space-between;align-items:flex-end;padding:14px 14px 8px;font-size:22px;font-weight:800;letter-spacing:.08em}
+.tw .twh span{font-size:13px;color:#7dd3fc;font-weight:400;letter-spacing:0}
+.tw .twb{overflow:auto;padding:0 12px 6px}
+.tw .t3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.tw .t3 div{border:1px solid rgba(125,211,252,.3);border-radius:12px;padding:6px;text-align:center}
+.tw .t3 small{font-size:12px;color:#94a3b8}.tw .t3 b{display:block;font-size:30px;line-height:1.1;color:#7dd3fc;text-shadow:0 0 12px rgba(125,211,252,.6)}.tw .t3 b span{font-size:13px;color:#64748b;text-shadow:none;font-weight:600}
+.tw .tg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tw .tl{min-width:0;border-radius:10px;padding:7px 2px 6px;text-align:center;font-size:14px;font-weight:800;background:rgba(255,255,255,.04);border:1px solid #334155;color:#64748b;cursor:pointer;font-family:inherit;overflow-wrap:anywhere}
+.tw .tl.ok{background:rgba(34,197,94,.12);border-color:#22c55e;color:#bbf7d0;box-shadow:0 0 12px rgba(34,197,94,.3)}
+.tw .tl .d{display:flex;justify-content:center;gap:2px;margin-top:4px}
+.tw .tl .d i{font-style:normal;font-size:9px;font-weight:700;border-radius:4px;padding:0 2px;border:1px solid #334155;color:#475569;white-space:nowrap}
+.tw .tl .d i.y{border-color:#22c55e;color:#86efac;background:rgba(34,197,94,.15)}
+.tw .tl small{display:block;font-size:10px;font-weight:400;color:#94a3b8;margin-top:3px;min-height:1.2em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tw .tdet{grid-column:1/-1;border:1px solid #7dd3fc;border-radius:10px;padding:8px 10px;font-size:13.5px;line-height:1.7;color:#e2e8f0}
+.tw .tdet b{color:#fff}
+.tw .twf{padding:10px;text-align:center}
+.tw .twf button{font-size:15px;padding:9px 30px;border-radius:10px;border:1px solid #334155;background:#1e293b;color:#cbd5e1;font-weight:700;cursor:pointer;font-family:inherit}
+@media(max-width:380px){.tw .tg{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .hmain{display:block;width:100%;margin-top:12px;background:#1565c0;color:#fff;border:none;border-radius:12px;padding:22px;font-size:26px;font-weight:800;font-family:inherit;cursor:pointer;letter-spacing:.06em}
 .hcap{font-size:12.5px;font-weight:700;color:#64748b;letter-spacing:.15em;margin:16px 2px 6px}
 .hg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -90,7 +99,7 @@ header{background:#0f2a4a!important}
 
 <header style="position:relative;">
 <!-- 版 12/15-1：電話依頼はタイトルの横から、ホームのタイル(黄色)にうつした -->
-<h1>点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/16-3</span></h1>
+<h1>点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-1</span></h1>
 <p>2026年7月 点検表</p>
 </header>
 <main>
@@ -166,7 +175,7 @@ header{background:#0f2a4a!important}
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore-compat.js"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 <script src="tk-common.js?v=1"></script>
-<script src="script.js?v=206"></script>
+<script src="script.js?v=207"></script>
 
 <script>
 /* ===== アプリとして追加(PWAインストール) ===== */
@@ -370,6 +379,6 @@ enterScreensaver();
 }
 })();
 </script>
-<div class="twBg" id="twBg" onclick="if(event.target===this)this.classList.remove('on')"><div class="tw"><div class="twh">今日の点検<span id="twDay"></span></div><div class="twb" id="twBody"></div><div class="twf"><button onclick="document.getElementById('twBg').classList.remove('on')">とじる</button></div></div></div>
+<div class="twBg" id="twBg" onclick="if(event.target===this)this.classList.remove('on')"><div class="tw"><div class="twh">本日の点検<span id="twDay"></span></div><div class="twb" id="twBody"></div><div class="twf"><button onclick="document.getElementById('twBg').classList.remove('on')">とじる</button></div></div></div>
 </body>
 </html>

@@ -10,47 +10,50 @@
      ・「回収済みにする」は、電話依頼・関根カレンダーと同じ印(pickupResult:"done")をつける。もう一度押すと戻る
      ・読み込みは、開いたときの1回だけ（依頼日が1か月前から） -->
 <style>
+/* 版 12/19-1：関根レーダーの見た目（黒っぽい紺）。未回収の数がレーダーの中で光る。絵文字なし */
 *{box-sizing:border-box}
-html,body{margin:0;background:#eef3f8;font-family:"Hiragino Kaku Gothic ProN","Meiryo",sans-serif;color:#1e293b}
-.bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;background:#1565c0;color:#fff;padding:8px 10px}
-.bar button{padding:12px 18px;border:none;border-radius:12px;background:#fff;color:#1565c0;font-size:18px;font-weight:bold;cursor:pointer}
-.bar h1{font-size:22px;margin:0;flex:1}
-.bar span{font-size:11px;opacity:.75}
-.wrap{padding:10px}
-.info{font-size:13px;color:#475569;margin:0 2px 8px}
-table{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;overflow:hidden;font-size:15px}
-th{background:#e2e8f0;color:#334155;font-weight:bold;padding:9px 8px;text-align:left;font-size:13px;white-space:nowrap}
-td{border-top:1px solid #e2e8f0;padding:10px 8px;vertical-align:middle}
-td.dt{white-space:nowrap;color:#475569}
-td.cn b{font-size:16px}
-.pk{font-size:12.5px;color:#1565c0;margin-top:2px}.pk.no{color:#94a3b8}.pk.ms{color:#b91c1c}
-.u{display:inline-block;border-radius:6px;padding:4px 9px;font-size:13px;font-weight:bold;white-space:nowrap}
-.u3{background:#dc2626;color:#fff}.u2{background:#f97316;color:#fff}.u1{background:#fde047;color:#713f12}.un{color:#cbd5e1}
-.kb{border:2px solid #16a34a;color:#15803d;background:#fff;border-radius:10px;padding:9px 12px;font-size:15px;font-weight:bold;white-space:nowrap;cursor:pointer;font-family:inherit}
-.kb.on{background:#16a34a;color:#fff}
+html,body{margin:0;background:#02050a;font-family:"Hiragino Kaku Gothic ProN","BIZ UDPGothic","Meiryo",sans-serif;color:#e2e8f0}
+.wrap{max-width:780px;margin:0 auto;padding:12px}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:10px}
+.top b{font-size:22px;letter-spacing:.08em}.top small{opacity:.55;font-size:11px;margin-left:8px;font-weight:normal;letter-spacing:0}
+.pkh{border:1px solid #12304f;background:#030c1a;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.rad{width:64px;height:64px;border-radius:50%;border:1px solid #1e3a5f;background:radial-gradient(circle,#0c2340 0 22%,transparent 23%),radial-gradient(circle,transparent 0 46%,#12304f 47% 48%,transparent 49%);flex:none;position:relative;overflow:hidden}
+.rad:before{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(from 0deg,rgba(34,197,94,.55),transparent 28%);animation:sw 3s linear infinite}
+@keyframes sw{to{transform:rotate(360deg)}}
+.rad i{position:absolute;width:7px;height:7px;border-radius:50%;background:#f87171;box-shadow:0 0 8px #f87171;animation:bl 1.4s infinite}
+@keyframes bl{50%{opacity:.3}}
+.pkh .lb{font-size:12px;color:#7dd3fc;font-weight:bold;letter-spacing:.12em}
+.pkh .bg{font-size:21px;font-weight:900;margin-top:2px}.pkh .bg b{font-size:36px;color:#fca5a5;text-shadow:0 0 12px rgba(248,113,113,.6);margin:0 4px}
+.pkh .bg.ok{color:#86efac;font-size:18px}
+.pkh .sm{font-size:11.5px;color:#64748b;margin-top:2px}
+.rw{border:1px solid #0f2340;background:#050d1a;border-radius:12px;padding:10px 11px;display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:8px}
+.rw.u3{border-color:#ef4444;box-shadow:0 0 12px rgba(239,68,68,.35)}.rw.u2{border-color:#f59e0b}.rw.u1{border-color:#ca8a04}
+.rw.done{opacity:.45}
+.dt{text-align:center;border-right:1px solid #12304f;padding-right:8px}.dt b{display:block;font-size:19px;color:#e0f2fe;line-height:1.15}.dt small{font-size:11px;color:#64748b}
+.ug{display:inline-block;font-size:11.5px;font-weight:900;border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:2px}
+.ug.u3{background:#7f1d1d;color:#fecaca}.ug.u2{background:#7c2d12;color:#fed7aa}.ug.u1{background:#713f12;color:#fef08a}
+.cn{font-size:16px;font-weight:800;color:#fff;overflow-wrap:anywhere}.cn span{font-size:12.5px;color:#94a3b8;font-weight:600;margin-left:4px}
+.ad{display:block;font-size:12.5px;color:#7dd3fc;margin-top:2px;text-decoration:none;overflow-wrap:anywhere}
+.ct{font-size:13px;color:#cbd5e1;margin-top:3px}.ct span{color:#64748b;margin-left:6px}
+.pk{font-size:12px;color:#7dd3fc;margin-top:2px}.pk.no{color:#64748b}.pk.ms{color:#fca5a5}
+.kb{border:1px solid #22c55e;color:#86efac;border-radius:10px;padding:9px 8px;font-size:13.5px;font-weight:800;text-align:center;line-height:1.25;background:rgba(34,197,94,.08);cursor:pointer;font-family:inherit;white-space:nowrap}
+.kb.on{background:#22c55e;color:#02050a}
 .kb:disabled{opacity:.5}
-tr.done td{color:#94a3b8;background:#f8fafc}tr.done td.cn b,tr.done td.ad a{color:#94a3b8}
-.empty{background:#fff;border-radius:10px;padding:30px 16px;text-align:center;color:#64748b;font-size:16px}
-.ad a{color:#1e293b;text-decoration:none}
-@media(max-width:720px){
-  table,tbody,tr,td{display:block;width:100%}
-  tr.hd{display:none}
-  tr{border-top:8px solid #eef3f8;padding:4px 0}
-  td{border:none;padding:4px 10px}
-  td.ac{text-align:right;padding-bottom:10px}
-  td.ug:has(.un){display:none}
-}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1e293b;color:#fff;padding:12px 20px;border-radius:12px;font-size:16px;display:none;z-index:5}
+.empty{border:1px solid #12304f;background:#030c1a;border-radius:12px;padding:30px 16px;text-align:center;color:#94a3b8;font-size:15px}
+.back{margin-top:14px;background:#0b1426;color:#cbd5e1;border:1px solid #1e3a5f;border-radius:10px;padding:10px 16px;font-size:15px;font-family:inherit}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0c4a6e;color:#fff;padding:12px 20px;border-radius:12px;font-size:15px;display:none;z-index:5}
+@media(prefers-reduced-motion:reduce){.rad:before,.rad i{animation:none}}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 </head>
 <body>
-<div class="bar"><button onclick="location.href='index.html'">← 戻る</button><h1>🚚 引き取りの依頼</h1><span>版 12/18-4</span></div>
 <div class="wrap">
-  <p class="info" id="info">読み込んでいます…</p>
+  <div class="top"><div><b>引き取りの依頼</b><small>版 12/19-1</small></div></div>
+  <div class="pkh"><div class="rad" id="rad"></div><div><div class="lb">引き取りレーダー　NOW</div><div class="bg" id="info">読み込んでいます…</div><div class="sm">電話依頼に入った引き取りが出ます。回収済みを押すと消えます</div></div></div>
   <div id="list"></div>
+  <button class="back" onclick="location.href='index.html'">← ホームに戻る</button>
 </div>
 <div id="toast"></div>
 <script>
@@ -86,22 +89,19 @@ const JUST=new Set();
 function visible(r){ if(!isPickup(r) || assumed(r) || r.status==="対応済み") return false; return !isDone(r) || JUST.has(r.id); }
 function draw(){
   const L=ROWS.filter(visible).sort((a,b)=>(isDone(a)-isDone(b))||((URG[b.urgency]||0)-(URG[a.urgency]||0))||String(b.requestDate||"").localeCompare(String(a.requestDate||"")));
-  const n=L.filter(r=>!isDone(r)).length;
-  document.getElementById("info").textContent=n?("まだ回収していない引き取り "+n+"件"):"まだ回収していない引き取りはありません";
+  const n=L.filter(r=>!isDone(r)).length, info=document.getElementById("info");
+  info.className="bg"+(n?"":" ok"); info.innerHTML=n?("未回収<b>"+n+"</b>件"):"未回収の引き取りはありません";
+  document.getElementById("rad").innerHTML=Array.from({length:Math.min(n,4)}).map((_,i)=>'<i style="left:'+[18,40,26,46][i]+'px;top:'+[20,36,44,16][i]+'px;animation-delay:'+(i*.35)+'s"></i>').join("");
   if(!L.length){ document.getElementById("list").innerHTML='<div class="empty">引き取りの依頼はありません</div>'; return; }
-  document.getElementById("list").innerHTML='<table><tr class="hd"><th></th><th>依頼日</th><th>会社名</th><th>住所</th><th>依頼内容</th><th>受付</th><th></th></tr>'+
-    L.map(r=>{ const u=URG[r.urgency]||0, dn=isDone(r);
-      const pk=dn?"":(r.pickupResult==="missed"?'<div class="pk ms">行けなかった</div>':r.pickupDate?'<div class="pk">回収 '+md(r.pickupDate)+(r.ampm?" "+esc(r.ampm):"")+'</div>':'<div class="pk no">回収日 未定</div>');
-      const naiyo=["引き取り",itemsText(r.items),r.contentsFree].filter(Boolean).join("・");
-      const ad=r.clientAddress?'<a href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.clientAddress)+'" target="_blank" rel="noopener">'+esc(r.clientAddress)+'</a>':'';
-      return '<tr class="'+(dn?"done":"")+'">'+
-        '<td class="ug">'+(u&&!dn?'<span class="u u'+u+'">'+esc(r.urgency)+'</span>':'<span class="un">―</span>')+'</td>'+
-        '<td class="dt">'+md(r.requestDate)+'</td>'+
-        '<td class="cn"><b>'+esc(r.client)+'</b>'+(r.clientDept?" "+esc(r.clientDept):"")+pk+'</td>'+
-        '<td class="ad">'+ad+'</td>'+
-        '<td>'+esc(naiyo)+'</td>'+
-        '<td>'+esc(r.staff||"")+'</td>'+
-        '<td class="ac"><button class="kb'+(dn?" on":"")+'" onclick="toggle(\''+r.id+'\',this)">'+(dn?"✓ 回収済み":"回収済みにする")+'</button></td></tr>'; }).join("")+'</table>';
+  document.getElementById("list").innerHTML=L.map(r=>{ const u=URG[r.urgency]||0, dn=isDone(r);
+    const m=String(r.requestDate||"").match(/(\d{4})-(\d{1,2})-(\d{1,2})/), dd=m?new Date(+m[1],m[2]-1,+m[3]):null;
+    const pk=dn?"":(r.pickupResult==="missed"?'<div class="pk ms">行けなかった</div>':r.pickupDate?'<div class="pk">回収 '+md(r.pickupDate)+(r.ampm?" "+esc(r.ampm):"")+'</div>':'<div class="pk no">回収日 未定</div>');
+    const naiyo=[itemsText(r.items),r.contentsFree].filter(Boolean).join("・")||"引き取り";
+    const ad=r.clientAddress?'<a class="ad" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.clientAddress)+'" target="_blank" rel="noopener">'+esc(r.clientAddress)+'</a>':'';
+    return '<div class="rw'+(u&&!dn?" u"+u:"")+(dn?" done":"")+'"><div class="dt"><b>'+(dd?(dd.getMonth()+1)+"/"+dd.getDate():esc(r.requestDate||""))+'</b><small>'+(dd?WD[dd.getDay()]:"")+'</small></div>'+
+      '<div><div class="cn">'+(u&&!dn?'<span class="ug u'+u+'">'+esc(r.urgency)+'</span>':'')+esc(r.client)+(r.clientDept?"<span>"+esc(r.clientDept)+"</span>":"")+'</div>'+ad+
+      '<div class="ct">'+esc(naiyo)+(r.staff?'<span>受付 '+esc(r.staff)+'</span>':'')+'</div>'+pk+'</div>'+
+      '<button class="kb'+(dn?" on":"")+'" onclick="toggle(\''+r.id+'\',this)">'+(dn?"回収済み<br>取り消す":"回収済み<br>にする")+'</button></div>'; }).join("");
 }
 async function toggle(id,btn){
   const r=ROWS.find(x=>x.id===id); if(!r) return;

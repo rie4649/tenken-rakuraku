@@ -567,16 +567,28 @@ function showBadItems(vehicle,day){
 /* ===== 版 12/16-1：ホームのいまのようす ===== */
 let homeReports=null, homeUnchecked=null;
 // 版 12/16-3：「本日の点検」を押すと、車ごとに、だれがいつ点検したかを出す（今ある今日の記録を使うので、読み込みは増えない）
+let twOpen="";   // 版 12/19-1：押して開いている車
 function showTodayWho(){
  const vehicles=getVehicles(), data=getData(todayDay()), E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
- const d=new Date(); document.getElementById("twDay").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日";
+ const d=new Date(); document.getElementById("twDay").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土"[d.getDay()]+"）";
  const rows=vehicles.map(function(v,i){const r=data[v]||{}, dl=!!(r.dailyDone||r.dailyCheck); return {v:v,i:i,r:r,dl:dl,n:(r.morning?1:0)+(r.afternoon?1:0)+(dl?1:0)};});
  rows.sort(function(a,b){return (b.n>0)-(a.n>0)||a.i-b.i;});   // 点検した車が上、まだの車が下（中は元の並び）
- const cell=function(on,t,w){return on?"<td class='ok'>"+((t||w)?E(t||"")+(t&&w?" ":"")+E(w||""):"済")+"</td>":"<td class='no'>―</td>";};
- document.getElementById("twBody").innerHTML="<table><tr><th style='text-align:left;padding-left:14px'>車</th><th>午前</th><th>午後</th><th>日常点検</th></tr>"+
-  rows.map(function(x){const r=x.r;return "<tr><td class='c'>"+E(x.v)+"</td>"+cell(r.morning,r.morningTime,r.morningStaff)+cell(r.afternoon,r.afternoonTime,r.afternoonStaff)+cell(x.dl,"",r.dailyStaff||r.morningStaff)+"</tr>";}).join("")+"</table>";
+ const am=rows.filter(x=>x.r.morning).length, pm=rows.filter(x=>x.r.afternoon).length, dl=rows.filter(x=>x.dl).length;
+ const who=function(t,w){return E((t||"")+(t&&w?" ":"")+(w||""));};
+ let h="<div class='t3'><div><small>午前</small><b>"+am+"<span>台</span></b></div><div><small>午後</small><b>"+pm+"<span>台</span></b></div><div><small>日常点検</small><b>"+dl+"<span>／"+rows.length+"台</span></b></div></div><div class='tg'>";
+ const tiles=[], cols=window.innerWidth<=380?3:4; let det="", openAt=-1;
+ rows.forEach(function(x,k){
+  const r=x.r, first=r.morning?who(r.morningTime,r.morningStaff):r.afternoon?who(r.afternoonTime,r.afternoonStaff):x.dl?E(r.dailyStaff||""):"";
+  tiles.push("<button class='tl"+(x.n?" ok":"")+"' onclick='twToggle("+JSON.stringify(x.v).replace(/'/g,"&#39;")+")'>"+E(x.v)+"<span class='d'><i class='"+(r.morning?"y":"")+"'>午前</i><i class='"+(r.afternoon?"y":"")+"'>午後</i><i class='"+(x.dl?"y":"")+"'>日常</i></span><small>"+(first||"&nbsp;")+"</small></button>");
+  if(twOpen===x.v){
+   openAt=k; det="<div class='tdet'><b>"+E(x.v)+"</b><br>午前："+(r.morning?(who(r.morningTime,r.morningStaff)||"済"):"まだ")+"<br>午後："+(r.afternoon?(who(r.afternoonTime,r.afternoonStaff)||"済"):"まだ")+"<br>日常点検："+(x.dl?(E(r.dailyStaff||r.morningStaff||"")||"済"):"まだ")+"</div>";
+  }
+ });
+ if(openAt>=0) tiles.splice(Math.min(tiles.length, openAt-openAt%cols+cols), 0, det);   // くわしくは、その段のすぐ下に出す
+ document.getElementById("twBody").innerHTML=h+tiles.join("")+"</div>";
  document.getElementById("twBg").classList.add("on");
 }
+function twToggle(v){twOpen=(twOpen===v?"":v);showTodayWho();}
 
 function renderHome(){
  const box=document.getElementById("homeNow"); if(!box)return;

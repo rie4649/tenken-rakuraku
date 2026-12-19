@@ -6,46 +6,64 @@
 <title>不具合報告一覧</title>
 <link rel="stylesheet" href="style.css?v=112">
 <style>
-body{background:#eef3f8;padding-bottom:60px;font-family:Arial,"Hiragino Sans",sans-serif}
-header{background:#e53935;color:white;padding:24px 10px;text-align:center}
-header h1{font-size:32px;margin:0}
-.backBtn{width:92%;max-width:780px;margin:16px auto;display:block;padding:16px;border:none;border-radius:16px;background:#555;color:white;font-size:20px;font-weight:bold}
-.reportCard{background:white;margin:14px auto;padding:18px;border-radius:16px;max-width:780px;box-shadow:0 2px 8px rgba(0,0,0,.12);text-align:left}
-.reportCard.done{opacity:.65}
-.reportHead{display:flex;justify-content:space-between;align-items:center;font-size:18px;font-weight:bold;color:#333}
-.reportBody{font-size:18px;margin:12px 0;white-space:pre-wrap;line-height:1.6;color:#222}
-.stBtns{display:flex;gap:8px}
-.stBtns button{flex:1;padding:14px 4px;border:2px solid #ccc;border-radius:12px;font-size:17px;font-weight:bold;background:#fff;color:#555}
-.stBtns button.on.s0{background:#e53935;border-color:#e53935;color:#fff}
-.stBtns button.on.s1{background:#f59e0b;border-color:#f59e0b;color:#fff}
-.stBtns button.on.s2{background:#2e9d45;border-color:#2e9d45;color:#fff}
-.fixBox{margin-top:10px;padding:12px;border-radius:12px;background:#e8f5e9;border:2px solid #2e9d45}
-.fixBox label{font-size:16px;font-weight:bold;color:#1b5e20}
-.fixBox input{width:100%;box-sizing:border-box;margin:6px 0 10px;padding:12px;font-size:17px;border:1px solid #aaa;border-radius:10px}
+/* 版 12/19-1：出発ボードの見た目（紺と水色。赤は7日以上たったものだけ。絵文字なし） */
+body{margin:0;background:#0a1628;color:#e2e8f0;padding-bottom:60px;font-family:"Hiragino Sans","Noto Sans JP",Arial,sans-serif}
+.w{max-width:780px;margin:0 auto;padding:14px 12px}
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;margin-bottom:10px}
+.hd b{font-size:24px;letter-spacing:.08em}.hd small{opacity:.55;font-size:11px;margin-left:8px;font-weight:normal;letter-spacing:0;white-space:nowrap}@media(max-width:420px){.hd b{font-size:21px;letter-spacing:.04em}}.hd span{color:#7dd3fc;font-size:13px;white-space:nowrap}
+.big3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.big3 button{border:1px solid rgba(125,211,252,.3);border-radius:12px;padding:6px;text-align:center;background:transparent;color:inherit;font-family:inherit;cursor:pointer}
+.big3 small{font-size:12px;color:#94a3b8}.big3 b{display:block;font-size:32px;line-height:1.1;color:#7dd3fc;text-shadow:0 0 12px rgba(125,211,252,.6)}
+.big3 .red b{color:#f87171;text-shadow:0 0 12px rgba(248,113,113,.55)}
+.big3 button.on{border-color:#7dd3fc;background:rgba(125,211,252,.1)}
+.filterBar{display:flex;gap:6px;margin-bottom:10px}
+.filterBar button{flex:1;text-align:center;border-radius:999px;padding:7px 0;font-size:13.5px;font-weight:bold;border:1px solid #334155;color:#94a3b8;background:transparent;font-family:inherit}
+.filterBar button.active{border-color:#7dd3fc;color:#e0f2fe}
+.ln{display:grid;grid-template-columns:62px 1fr auto;gap:8px;align-items:center;border-radius:10px;padding:10px;margin-bottom:6px;border:1px solid #1e3a5f;background:rgba(255,255,255,.02);cursor:pointer}
+.ln.old{border-color:#7f1d1d}
+.ln .vh{font-size:15px;font-weight:900;color:#fff;overflow-wrap:anywhere}
+.ln .tx{font-size:15px;font-weight:bold;color:#e2e8f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ln small{display:block;font-size:11.5px;color:#64748b;margin-top:1px}
+.ag{font-size:12.5px;font-weight:900;color:#94a3b8;white-space:nowrap}.old .ag{color:#f87171}
+.ln.done{opacity:.55}
+.op{border:1px solid #7dd3fc;border-radius:12px;padding:12px;margin-bottom:6px;box-shadow:0 0 12px rgba(125,211,252,.25)}
+.op.old .ag{color:#f87171}
+.op .tp{display:flex;align-items:baseline;gap:8px;cursor:pointer}.op .vh{font-size:19px;font-weight:900;color:#fff}.op .tp span.s{font-size:12px;color:#94a3b8}.op .ag{margin-left:auto}
+.reportBody{font-size:17px;font-weight:bold;margin:8px 0 6px;white-space:pre-wrap;line-height:1.55;color:#f1f5f9}
+.mt{font-size:13px;color:#94a3b8}
+.picBtn{margin-left:8px;background:none;border:none;border-bottom:1px solid #7dd3fc;color:#7dd3fc;font-size:13px;padding:0;font-family:inherit}
+.picImg{display:block;max-width:100%;border-radius:10px;margin:8px 0}
+.stBtns{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.stBtns button{text-align:center;border-radius:10px;padding:11px 0;font-size:15px;font-weight:800;border:1px solid #334155;color:#94a3b8;background:transparent;font-family:inherit}
+.stBtns button.on{border-color:#7dd3fc;color:#0a1628;background:#7dd3fc}
+.fixBox{margin-top:10px;padding:12px;border-radius:12px;border:1px solid #7dd3fc;background:rgba(125,211,252,.06)}
+.fixBox label{font-size:14px;font-weight:bold;color:#e0f2fe}
+.fixBox input{width:100%;box-sizing:border-box;margin:6px 0 10px;padding:11px;font-size:16px;border:1px solid #334155;border-radius:10px;background:#0f1d33;color:#fff}
 .fixBox .row{display:flex;gap:8px}
-.fixBox .row button{flex:1;padding:12px;border:none;border-radius:10px;font-size:17px;font-weight:bold}
-.fixInfo{margin:0 0 10px;padding:8px 10px;border-radius:10px;background:#e8f5e9;color:#1b5e20;font-size:16px}
-.delLink{display:block;margin:10px 0 0 auto;background:none;border:none;color:#999;font-size:14px;text-decoration:underline}
-.stTag{display:inline-block;padding:2px 10px;border-radius:10px;color:#fff;font-size:15px;margin-right:6px}
-.ageTag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:8px;font-size:14px;background:#f1f5f9;color:#475569}
-.ageTag.old{background:#fee2e2;color:#b91c1c}
-.picBtn{display:inline-flex;gap:6px;align-items:center;margin:0 0 10px;font-size:16px;font-weight:bold;color:#1d4ed8;border:1px solid #bfdbfe;background:#eff6ff;border-radius:8px;padding:6px 12px}
-.picImg{display:block;max-width:100%;border-radius:10px;margin:0 0 10px}
-.empty{text-align:center;color:#888;font-size:18px;margin-top:40px}
-.filterBar{width:92%;max-width:780px;margin:14px auto;display:flex;gap:10px;justify-content:center}
-.filterBar button{flex:1;padding:12px;border:none;border-radius:12px;font-size:16px;font-weight:bold;background:#ddd;color:#333}
-.filterBar button.active{background:#1976d2;color:white}
+.fixBox .row button{flex:1;padding:11px;border:1px solid #334155;border-radius:10px;font-size:15px;font-weight:bold;background:transparent;color:#cbd5e1;font-family:inherit}
+.fixBox .row button.go{background:#7dd3fc;border-color:#7dd3fc;color:#0a1628}
+.fixInfo{margin:6px 0 0;font-size:13.5px;color:#cbd5e1}
+.delLink{display:block;margin:10px 0 0 auto;background:none;border:none;color:#64748b;font-size:12.5px;text-decoration:underline;font-family:inherit}
+.empty{text-align:center;color:#94a3b8;font-size:16px;margin-top:40px}
+.backBtn{margin-top:16px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:10px;padding:10px 16px;font-size:15px;font-family:inherit}
 </style>
 </head>
 <body>
-<header><h1>🛠 不具合報告一覧</h1><div style="font-size:11px;opacity:.7;">版 12/16-1</div></header>
-<button class="backBtn" onclick="location.href='index.html'">← ホームに戻る</button>
+<div class="w">
+<div class="hd"><div><b>直っていない不具合</b><small>版 12/19-1</small></div><span id="today"></span></div>
+<div class="big3">
+<button id="bigOpen" onclick="setFilter('未対応')"><small>未対応</small><b id="nOpen">―</b></button>
+<button id="bigKen" onclick="setFilter('検討中')"><small>検討中</small><b id="nKen">―</b></button>
+<button id="bigOld" class="red" onclick="setFilter('old')"><small>7日以上たった</small><b id="nOld">―</b></button>
+</div>
 <div class="filterBar">
 <button id="filterOpen" class="active" onclick="setFilter('open')">まだ直していない</button>
 <button id="filterDone" onclick="setFilter('対応済')">対応済</button>
 <button id="filterAll" onclick="setFilter('all')">すべて</button>
 </div>
 <div id="reportList"></div>
+<button class="backBtn" onclick="location.href='index.html'">← ホームに戻る</button>
+</div>
 
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-database-compat.js"></script>
@@ -74,16 +92,22 @@ const pad2=n=>String(n).padStart(2,"0");
 function todayStr(){const d=new Date();return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();}
 
 function setFilter(f){
-currentFilter=f;
+if(currentFilter===f&&(f==="未対応"||f==="検討中"||f==="old"))f="open";   // 光る数をもう一度押すと元に戻る
+currentFilter=f; openId="";
 document.getElementById("filterOpen").classList.toggle("active",f==="open");
 document.getElementById("filterDone").classList.toggle("active",f==="対応済");
 document.getElementById("filterAll").classList.toggle("active",f==="all");
+document.getElementById("bigOpen").classList.toggle("on",f==="未対応");
+document.getElementById("bigKen").classList.toggle("on",f==="検討中");
+document.getElementById("bigOld").classList.toggle("on",f==="old");
 render();
 }
+let openId="";   // 版 12/19-1：開いている1件
+function toggleOpen(id){openId=(openId===id?"":id);if(openId!==fixOpen)fixOpen="";render();}
 function fail(){alert("変更に失敗しました。通信を確認してください。");}
 function setStatus(id,st){
 const r=allReports.find(x=>x.id===id); if(!r)return;
-if(st==="対応済"){fixOpen=(fixOpen===id?"":id);render();setTimeout(function(){const i=document.getElementById("fixHow_"+id);if(i)i.focus();},50);return;}
+if(st==="対応済"){fixOpen=(fixOpen===id?"":id);openId=id;render();setTimeout(function(){const i=document.getElementById("fixHow_"+id);if(i)i.focus();},50);return;}
 if((r.status||"未対応")===st)return;
 db.ref("reports/"+id).update({status:st,statusAt:Date.now(),fixDate:null,fixHow:null}).then(loadReports).catch(fail);
 }
@@ -94,7 +118,7 @@ db.ref("reports/"+id).update({status:"対応済",statusAt:Date.now(),fixDate:tod
 }
 function cancelFix(){fixOpen="";render();}
 function delReport(id){
-if(!confirm("間違えて報告したものだけ消してください。\n（直したときは「✅ 対応済」を押します）\n\nこの報告を消しますか？"))return;
+if(!confirm("間違えて報告したものだけ消してください。\n（直したときは「対応済」を押します）\n\nこの報告を消しますか？"))return;
 db.ref("reports/"+id).update({status:"取消",statusAt:Date.now()}).then(loadReports).catch(fail);
 }
 
@@ -104,31 +128,34 @@ return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;
 
 function render(){
 const list=document.getElementById("reportList");
-list.innerHTML="";
-let items=allReports.filter(function(r){return r.status!=="取消";});
-if(currentFilter==="open"){items=items.filter(function(r){return r.status!=="対応済";});}
-else if(currentFilter!=="all"){items=items.filter(function(r){return r.status===currentFilter;});}
-if(!items.length){
-list.innerHTML="<div class='empty'>"+(currentFilter==="open"?"まだ直していない報告はありません 👍":"報告はありません")+"</div>";
-return;
+const live=allReports.filter(function(r){return r.status!=="取消";}), opens=live.filter(function(r){return r.status!=="対応済";});
+const isOld=function(r){const a=ageDays(r);return a!=null&&a>=7;};
+document.getElementById("nOpen").textContent=opens.filter(function(r){return (r.status||"未対応")==="未対応";}).length;
+document.getElementById("nKen").textContent=opens.filter(function(r){return r.status==="検討中";}).length;
+document.getElementById("nOld").textContent=opens.filter(isOld).length;
+let items=live;
+if(currentFilter==="open")items=opens;
+else if(currentFilter==="old")items=opens.filter(isOld);
+else if(currentFilter==="未対応")items=opens.filter(function(r){return (r.status||"未対応")==="未対応";});
+else if(currentFilter!=="all")items=live.filter(function(r){return r.status===currentFilter;});
+if(currentFilter!=="all"&&currentFilter!=="対応済")items=items.slice().sort(function(a,b){return (ageDays(b)||0)-(ageDays(a)||0)||(a.createdAt||0)-(b.createdAt||0);});   // 直していないものは古いほど上
+if(!items.length){list.innerHTML="<div class='empty'>"+(currentFilter==="対応済"||currentFilter==="all"?"報告はありません":"まだ直していない報告はありません")+"</div>";return;}
+list.innerHTML=items.map(function(r){
+const st=STS.indexOf(r.status)>=0?r.status:"未対応", age=ageDays(r), old=st!=="対応済"&&age!=null&&age>=7, id=r.id;
+const agTxt=st==="対応済"?"対応済":(age!=null?age+"日":"");
+if(openId!==id){
+ return "<div class='ln"+(old?" old":"")+(st==="対応済"?" done":"")+"' onclick='toggleOpen(\""+id+"\")'><div class='vh'>"+escapeHtml(r.vehicle||"")+"</div><div style='min-width:0'><div class='tx'>"+escapeHtml(r.content||"")+"</div><small>"+st+"　"+escapeHtml(r.date||"")+"　"+escapeHtml(r.staff||"-")+(r.photo?"　写真あり":"")+"</small></div><span class='ag'>"+agTxt+"</span></div>";
 }
-items.forEach(function(r){
-const st=STS.indexOf(r.status)>=0?r.status:"未対応", si=STS.indexOf(st);
-const card=document.createElement("div");
-const age=ageDays(r), ageHtml=(st!=="対応済"&&age!=null)?"<span class='ageTag"+(age>=7?" old":"")+"'>"+age+"日たっている</span>":"";
-card.className="reportCard"+(st==="対応済"?" done":"");
-card.innerHTML=
-"<div class='reportHead'><span>📅 "+escapeHtml(r.date||"")+"　🚚 "+escapeHtml(r.vehicle||"")+ageHtml+"</span><span>👤"+escapeHtml(r.staff||"-")+"</span></div>"+
-"<div class='reportBody'>"+escapeHtml(r.content||"")+"</div>"+
-(r.photo?"<div id='pic_"+r.id+"'><button class='picBtn' onclick='showPic(\""+r.id+"\")'>📷 写真を見る</button></div>":"")+
-(st==="対応済"?"<div class='fixInfo'>✅ "+escapeHtml(r.fixDate||"")+" 対応済"+(r.fixHow?"<br>どう直した：<b>"+escapeHtml(r.fixHow)+"</b>":"")+"</div>":"")+
-"<div class='stBtns'>"+[["⚠️ 未対応","未対応"],["🤔 検討中","検討中"],["✅ 対応済","対応済"]].map(function(b,i){
-  return "<button class='s"+i+(i===si?" on":"")+"' onclick='setStatus(\""+r.id+"\",\""+b[1]+"\")'>"+b[0]+"</button>";}).join("")+"</div>"+
-(fixOpen===r.id?"<div class='fixBox'><label for='fixHow_"+r.id+"'>どう直した？（書かなくてもOK）</label><input id='fixHow_"+r.id+"' placeholder='例：部品交換、○○自動車で修理' value='"+escapeHtml(r.fixHow||"")+"'>"+
-  "<div class='row'><button style='background:#ddd;color:#333' onclick='cancelFix()'>やめる</button><button style='background:#2e9d45;color:#fff' onclick='saveFix(\""+r.id+"\")'>✅ 対応済にする</button></div></div>":"")+
-"<button class='delLink' onclick='delReport(\""+r.id+"\")'>間違えて報告したので消す</button>";
-list.appendChild(card);
-});
+return "<div class='op"+(old?" old":"")+"'><div class='tp' onclick='toggleOpen(\""+id+"\")'><span class='vh'>"+escapeHtml(r.vehicle||"")+"</span><span class='s'>"+st+"</span><span class='ag'>"+(st==="対応済"?"対応済":(age!=null?age+"日たっている":""))+"</span></div>"+
+ "<div class='reportBody'>"+escapeHtml(r.content||"")+"</div>"+
+ "<div class='mt'>"+escapeHtml(r.date||"")+"　"+escapeHtml(r.staff||"-")+(r.photo?"<button class='picBtn' onclick='showPic(\""+id+"\")'>写真を見る</button>":"")+"</div>"+
+ (r.photo?"<div id='pic_"+id+"'></div>":"")+
+ (st==="対応済"?"<div class='fixInfo'>"+escapeHtml(r.fixDate||"")+" 対応済"+(r.fixHow?"　どう直した：<b>"+escapeHtml(r.fixHow)+"</b>":"")+"</div>":"")+
+ "<div class='stBtns'>"+STS.map(function(b){return "<button class='"+(b===st?"on":"")+"' onclick='setStatus(\""+id+"\",\""+b+"\")'>"+b+"</button>";}).join("")+"</div>"+
+ (fixOpen===id?"<div class='fixBox'><label for='fixHow_"+id+"'>どう直した？（書かなくてもOK）</label><input id='fixHow_"+id+"' placeholder='例：部品交換、○○自動車で修理' value='"+escapeHtml(r.fixHow||"")+"'>"+
+  "<div class='row'><button onclick='cancelFix()'>やめる</button><button class='go' onclick='saveFix(\""+id+"\")'>対応済にする</button></div></div>":"")+
+ "<button class='delLink' onclick='delReport(\""+id+"\")'>間違えて報告したので消す</button></div>";
+}).join("");
 }
 
 /* 版 12/16-1：報告からの日数（直っていないものだけ。7日以上は赤） */
@@ -158,7 +185,7 @@ document.getElementById("reportList").innerHTML="<div class='empty'>読み込み
 });
 }
 
-document.addEventListener("DOMContentLoaded",loadReports);
+document.addEventListener("DOMContentLoaded",function(){const d=new Date();document.getElementById("today").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土"[d.getDay()]+"）";loadReports();});
 </script>
 </body>
 </html>

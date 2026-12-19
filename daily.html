@@ -28,7 +28,7 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 </style>
 </head>
 <body>
-<header><h1>🚛 日常点検表<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-1</span></h1></header>
+<header><h1>🚛 日常点検表<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-2</span></h1></header>
 <button class="backBtn" onclick="history.back()">← 戻る</button>
 <div class="box">
 <div id="loadedNote" class="loadedNote">📋 すでに保存されている内容を表示しています。修正したら下の「保存する」を押してください。</div>
@@ -65,7 +65,7 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 <!-- 版 12/19-1：「今週のひとこと」を関根レーダーの札にする(二段・下の段が流れる)。気象庁・道路・長野県警・警察庁・国土交通省・運輸局の知らせから1件だけ。
      ない日は今までの季節の安全のひとこと。保存すると「伝わった」が isoNoteSeen に残る(今までどおり) -->
 <style>
-.rdc{display:none;border-radius:14px;overflow:hidden;margin:0 0 14px;border:1px solid #12304f;background:#030c1a;color:#fff;font-family:"Hiragino Kaku Gothic ProN","BIZ UDPGothic","Meiryo",sans-serif}
+.rdc{display:none;border-radius:14px;overflow:hidden;max-width:780px;margin:0 auto 14px;border:1px solid #12304f;background:#030c1a;color:#fff;font-family:"Hiragino Kaku Gothic ProN","BIZ UDPGothic","Meiryo",sans-serif}
 .rdc.g{border:2px solid #d4a017;box-shadow:0 0 14px #d4a01766}
 .rdBar{display:flex;align-items:center;gap:8px;height:34px;padding:0 12px;background:linear-gradient(90deg,#0b2a55,#030c1a 70%);border-bottom:1px solid #1e3a5f;position:relative;overflow:hidden}
 .rdc.g .rdBar{background:linear-gradient(90deg,#5b4510,#1f1704 70%);border-color:#5b4510}
@@ -86,6 +86,7 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 .rdMv span{margin-right:70px}
 .rdMv small{font-size:13px;color:#7dd3fc;margin:0 8px 0 4px}.rdc.g .rdMv small{color:#facc15}
 @keyframes rdMv{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media (max-width:520px){.rdc{margin:0 8px 14px}.rdBar{gap:6px;padding:0 10px}.rdBar b{font-size:14px;letter-spacing:.06em}.rdK{letter-spacing:.1em}.rdTm{font-size:12px}.rdMv{font-size:18px}}   /* 版 12/19-2：スマホでは少し小さく、ほかの枠と同じ幅に */
 @media (prefers-reduced-motion:reduce){.rdMv,.rdScan,.rdDot{animation:none}}
 </style>
 <div id="weekNoteBox" class="rdc">
@@ -386,6 +387,7 @@ function showWeekNote(x){
  box.classList.toggle("g",!!x.hi);
  if(x.link&&/^https:\/\//.test(x.link)){a.href=x.link;}else{a.removeAttribute("href");}
  box.style.display="block";
+ const w=a.clientWidth; if(w) mv.querySelectorAll("span:not(small)").forEach(function(sp){sp.style.display="inline-block";sp.style.minWidth=w+"px";});   // 短い文でも、同じ文が2つ同時に見えないように
 }
 function escRd(t){return String(t==null?"":t).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 function rdCsv(t){const out=[],row=[];let f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];

@@ -26,7 +26,7 @@ body.em .back,body.em h1{display:none}body.em .w{padding:4px}
 
 .back{display:block;margin:16px auto 0;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:10px;padding:10px 16px;font-size:15px}
 </style></head><body><div class="w">
-<h1>点検ラクラクのしくみ<small>版 12/16-2</small></h1>
+<h1>点検ラクラクのしくみ<small>版 12/19-1</small></h1>
 <div class="dw"><svg viewBox="0 0 1000 560" id="sv"><defs><filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><filter id="gl2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="12" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
 <radialGradient id="cg"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#0c2a4a"/></radialGradient></defs>
 <g id="L"></g><g id="N"></g>
@@ -40,21 +40,21 @@ body.em .back,body.em h1{display:none}body.em .w{padding:4px}
 <button class="back" onclick="history.back()">← もどる</button>
 </div>
 <script>
-const IN=[["📱","車のQR","運転手がスマホで読む",0],["👷","点検した人","社員の一覧（マスタ）",0],["📅","関根カレンダー","だれがどの車に乗る予定か",0],["🛠","不具合の報告","写真もつけられる",0],["💬","今週のひとこと","スプレッドシートの文",0]];
-const OUT=[["✅","今日の点検","出発ボードが光る",0],["🚫","未点検車両一覧","予定の車に記録なし",0],["🌙","毎日の記録","スプレッドシートに自動",0],["📅","月のまとめ・PDF","月1回 自動",0],["📊","ISO管理へ報告","車ごとの点検率",0],["🔧","整備へ","直っていない不具合",0]];
-const EX={i0:"車に貼ったQRを読むと、その車の点検画面がすぐ開きます。アプリを探す手間はありません。",i1:"点検した人は社員の一覧から選びます。一覧は1日1回だけ読むので軽くなります。",i2:"関根カレンダーの「乗る予定の車・人」と見くらべて、点検の記録がない車を見つけます（3日たってから）。",i3:"こわれた所を報告。写真もつけられます。事務所の一覧に届き、何日たっているかも出ます。",i4:"文はスプレッドシートで管理。保存ボタンの上に出て、保存した人に伝わった記録が自動で残ります。",
-o0:"今日、午前・午後・日常点検を何台すませたか。ホームの「本日の点検」と「出発ボード」に出ます。",o1:"予定の車に点検の記録がない日を一覧に。事務所確認用から開きます。",o2:"毎晩3日前の分を、スプレッドシートに1台1行で自動記録。手入力なし。",o3:"毎月4日に前の月をまとめ、PDFもドライブに自動で保存。手で作るPDFはいらなくなります。",o4:"車ごとの点検率（点検済み÷（点検済み＋点検記録なし））を、ISO管理が読みます。",o5:"直っていない不具合は、月1回のまとめで整備担当に見せられます。"};
+const IN=[["📱","車のQR","運転手がスマホで読む",0],["👷","点検した人","社員の一覧（マスタ）",0],["📅","関根カレンダー","だれがどの車に乗る予定か",0],["🛠","不具合の報告","写真もつけられる",0],["📡","関根レーダー","天気・道路・警察の知らせ",1],["📞","電話依頼","電話で受けた引き取り",1],["🏢","取引先・契約","マスタ管理の会社とマニフェスト",1]];   /* 版 12/19-1：関根レーダー・電話依頼・取引先を足した */
+const OUT=[["✅","本日の点検","出発ボードが光る",0],["🚫","未点検車両一覧","予定の車に記録なし",0],["🌙","毎日の記録","スプレッドシートに自動",0],["📅","月のまとめ・PDF","月1回 自動",0],["📊","ISO管理へ報告","車ごとの点検率",0],["🔧","直っていない不具合","整備へ・7日以上は赤",0],["⚠","毎朝の注意","保存の上に1件だけ流れる",1],["🚚","引き取りの依頼","未回収がレーダーで光る",1],["🗺","取引先とルート","電子か紙か・行き先・地図",1]];
+const EX={i0:"車に貼ったQRを読むと、その車の点検画面がすぐ開きます。アプリを探す手間はありません。",i1:"点検した人は社員の一覧から選びます。一覧は1日1回だけ読むので軽くなります。",i2:"関根カレンダーの「乗る予定の車・人」と見くらべて、点検の記録がない車を見つけます（3日たってから）。",i3:"こわれた所を報告。写真もつけられます。事務所の一覧に届き、何日たっているかも出ます。",i4:"毎朝5時台に集めた知らせのうち、天気・道路・警察・国土交通省・運輸局から大事な1件をえらびます。大事な日は金色の「要警戒」。ない日は季節の安全のひとこと。",i5:"電話依頼のアプリで受けた「引き取り希望」だけが届きます。大至急・至急は枠が光ります。",i6:"マスタ管理の取引先と契約から、電子か紙か・品名・処分先を出します。1日1回だけ読みます。",
+o0:"今日、午前・午後・日常点検を何台すませたか。ホームの「本日の点検」と「出発ボード」に出ます。",o1:"予定の車に点検の記録がない日を一覧に。事務所確認用から開きます。",o2:"毎晩3日前の分を、スプレッドシートに1台1行で自動記録。手入力なし。",o3:"毎月4日に前の月をまとめ、PDFもドライブに自動で保存。手で作るPDFはいらなくなります。",o4:"車ごとの点検率（点検済み÷（点検済み＋点検記録なし））を、ISO管理が読みます。",o5:"直っていない不具合は、月1回のまとめで整備担当に見せられます。",o6:"日常点検の「保存する」のすぐ上に、関根レーダーの知らせが1件流れます。保存した人に伝わった記録が残ります。",o7:"未回収の引き取りが、レーダーの中で赤く光ります。回収済みを押すと消えます。",o8:"あいうえおで探して、電話・地図を開く・会社からルート。運搬ルート作成もここから。"};
 const L=document.getElementById('L'),N=document.getElementById('N'),P=document.getElementById('P'),NS='http://www.w3.org/2000/svg';
 const mk=(t,a,p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);(p||N).appendChild(e);return e};
 const items=[];
-function side(arr,isIn){const n=arr.length,gap=500/n;arr.forEach((x,i)=>{const y=50+gap*i+gap/2,id=(isIn?'i':'o')+i,bx=isIn?20:780,w=200;
+function side(arr,isIn){const n=arr.length,gap=500/n,h=Math.min(60,gap-6),big=h>=56;arr.forEach((x,i)=>{const y=50+gap*i+gap/2,id=(isIn?'i':'o')+i,bx=isIn?20:780,w=200;
  const sx=isIn?bx+w:500+98,ex=isIn?500-98:bx,sy=isIn?y:280,ey=isIn?280:y;
  const d=`M${isIn?bx+w:598},${isIn?y:280} C${isIn?330:690},${isIn?y:280} ${isIn?330:690},${isIn?280:y} ${isIn?402:bx},${isIn?280:y}`;
- const ln=mk('path',{d,class:'ln'},L);const g=mk('g',{class:'nb'+(x[3]?' new':'')});mk('rect',{x:bx,y:y-30,width:w,height:60,rx:12},g);
- const t=mk('text',{x:bx+14,y:y-4},g);t.textContent=x[0]+' '+x[1];const s=mk('text',{x:bx+14,y:y+17,class:'s'},g);s.textContent=x[2];
+ const ln=mk('path',{d,class:'ln'},L);const g=mk('g',{class:'nb'+(x[3]?' new':'')});mk('rect',{x:bx,y:y-h/2,width:w,height:h,rx:12},g);
+ const t=mk('text',{x:bx+14,y:y-(big?4:2)},g);t.textContent=x[0]+' '+x[1];const s=mk('text',{x:bx+14,y:y+(big?17:14),class:'s'},g);s.textContent=x[2];
  const pk=mk('circle',{r:5,class:'pk'},P);items.push({id,ln,g,pk,d,isIn});g.onclick=ln.onclick=()=>{stop=true;show(items.findIndex(z=>z.id===id))};});}
 side(IN,1);side(OUT,0);
-const FLOW=[[0,2],[0,4],[1,2,3],[5,3],[4]];   /* インプット → 流れていく先のアウトプット */
+const FLOW=[[0,2],[0,4],[1,2,3],[5,3],[6],[7],[8]];   /* インプット → 流れていく先のアウトプット */
 const nIn=IN.length, spin=document.getElementById('spin'), core=document.getElementById('core'), dw=document.querySelector('.dw'), exb=document.getElementById('ex');
 let stop=0, step=0, timers=[], spinA=0, spinRaf, fullRaf;
 const T=(f,ms)=>timers.push(setTimeout(f,ms));
@@ -77,7 +77,7 @@ function runStep(i){const zi=items[i];
 }
 function full(){items.forEach(z=>{z.ln.classList.remove('done');z.g.classList.remove('done');z.ln.classList.add('on');z.g.classList.add('on')});
  core.classList.add('full');dw.classList.add('full');exb.classList.add('full');spin.classList.add('on');
- exb.innerHTML='<b>全部つながりました</b>　5つがそろうと、毎日の記録・月のまとめ・ISO管理への報告まで、手を使わずに自動で流れます。';
+ exb.innerHTML='<b>全部つながりました</b>　'+nIn+'つがそろうと、毎日の記録・月のまとめ・ISO管理への報告、毎朝の注意や引き取りまで、手を使わずに自動で流れます。';
  items.forEach(z=>packet(z,1600,false,true));
  const st=()=>{spinA+=4;spin.setAttribute('transform','rotate('+spinA+' 500 280)');fullRaf=requestAnimationFrame(st)};fullRaf=requestAnimationFrame(st);}
 function play(){clearAll();reset();for(let i=0;i<nIn;i++)T(()=>runStep(i),i*3800);T(full,nIn*3800);T(play,nIn*3800+7000);}
