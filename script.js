@@ -703,7 +703,9 @@ function rotLoad(){
  if(ga!==undefined){ROT.gai=ga;rotBuild();}
  else{ try{
   let app; try{app=firebase.app("gaichu");}catch(e){app=firebase.initializeApp({apiKey:"AIzaSyBziXuFLpPPOoBoL1rz-1xLd3PUhTxBaO0",authDomain:"gaichu-shedule.firebaseapp.com",databaseURL:"https://gaichu-shedule-default-rtdb.firebaseio.com",projectId:"gaichu-shedule",storageBucket:"gaichu-shedule.firebasestorage.app",messagingSenderId:"93773507733",appId:"1:93773507733:web:2fce361b242929a15b3f9c"},"gaichu");}
-  app.database().ref("schedules").orderByChild("date").startAt(today).limitToFirst(1).once("value").then(function(s){
+  /* 版 12/20-1：外注スケジュールの見えないログインがすんでから読む */
+  const gaRead=function(){ return app.database().ref("schedules").orderByChild("date").startAt(today).limitToFirst(1).once("value"); };
+  (app.auth? app.auth().signInAnonymously().then(gaRead,gaRead) : gaRead()).then(function(s){
    let x=null; s.forEach(function(c){const v=c.val()||{}; if(v.date&&v.date>=today)x={name:v.contractor||"外注",date:v.date};});
    ROT.gai=rotCache(gk,0,x); rotBuild();}).catch(function(){});
  }catch(e){} }
