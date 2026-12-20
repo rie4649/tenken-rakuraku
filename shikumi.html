@@ -76,7 +76,7 @@ svg#ln{position:absolute;left:0;top:0;pointer-events:none}
 <div id="flash"></div>
 <div class="w">
 <button class="topHome" onclick="location.href='index.html'">← ホームに戻る</button><button class="topHome again" onclick="location.reload()">パスワードからもう一度</button>
-<div class="hd"><b>点検ラクラクのしくみ</b><small>版 12/20-1</small></div>
+<div class="hd"><b>点検ラクラクのしくみ</b><small>版 12/20-2</small></div>
 <div id="tsgTk"><div class="err">図を読み込んでいます…</div></div>
 <div id="mob"><iframe id="mapf" title="点検ラクラク MAP" style="width:100%;height:640px;border:0;display:block;background:#06080a;border-radius:10px"></iframe></div>
 <button class="back" onclick="location.href='index.html'">← ホームに戻る</button>
@@ -110,7 +110,7 @@ async function gate(){
  const R=$("rcv");R.style.display="block";for(let k=0;k<=18;k++){$("rarc").setAttribute("stroke-dashoffset",503*(1-k/18));$("rfq").textContent=k<14?(100+Math.random()*80).toFixed(2):"145.80";await gs(45);}
  R.style.filter="drop-shadow(0 0 12px #7dd3fc)";await gs(400);R.style.display="none";B.style.opacity=.35;
  const P=$("pwbox");P.style.display="flex";
- const W="SEKINE3126",RR="SEKINE3162";await gs(200);
+ const W="SEKINE3126",RR="316222921119";   /* 版 12/20-2：2回目は別のパスワードで開く */await gs(200);
  for(let i=1;i<=W.length;i++){$("pw").textContent=W.slice(0,i);await gs(90);}
  await gs(250);$("bx").classList.add("ng");$("msg").textContent="ACCESS DENIED";$("msg").style.color="#fcd34d";$("sub").textContent="照合エラー　再入力します";
  // 間違えたときの演出（静かで張りつめた感じ）：文字がくずれる → 画面が一瞬消える → 照合不一致 → 再照合

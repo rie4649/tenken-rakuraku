@@ -667,7 +667,7 @@ function rotShow(first){
  const box=document.getElementById("rsBox"); if(!box)return;
  const put=function(){
   box.className="rs"; void box.offsetWidth;
-  box.innerHTML="<small>"+rotEsc(x.t)+"</small>"+(x.n!=null?"<b class='"+x.c+"'>"+(x.pre?"<span style='font-size:15px'>"+rotEsc(x.pre)+"</span>":"")+"<span id='rsN' style='font-size:inherit;color:inherit'>0</span><span>"+x.u+"</span></b>":"<b class='"+x.c+(x.tx?" tx":"")+"'>"+rotEsc(x.x)+"</b>")+(x.s?"<em>"+rotEsc(x.s)+"</em>":"");
+  box.innerHTML="<small>"+rotEsc(x.t)+"</small>"+(x.n!=null?"<b class='"+x.c+"'>"+(x.pre?"<span style='font-size:15px'>"+rotEsc(x.pre)+"</span>":"")+"<span id='rsN' style='font-size:inherit;color:inherit'>0</span><span>"+x.u+"</span></b>":"<b class='"+x.c+(x.tx?" tx":" nm")+"'>"+rotEsc(x.x)+"</b>")+(x.s?"<em>"+rotEsc(x.s)+"</em>":"");
   ROT.shown=x;   /* 版 12/19-9：いま画面に出ている札を覚える(押したらその画面へ) */
   document.querySelectorAll("#rDots i").forEach(function(d,i){d.className=i===ROT.i?"on":"";});
   if(x.n!=null){ const el=document.getElementById("rsN"); let v=0; const n=x.n, gap=Math.max(30,Math.min(150,1300/n)), st=Math.max(1,Math.round(n/(1300/gap)));
