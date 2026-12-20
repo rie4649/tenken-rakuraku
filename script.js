@@ -26,7 +26,7 @@ const tenkenDB=firebase.database();
 
 // 車両はマスタ管理(sekine-store)を大元として読む
 const sekineConfig={
- apiKey:"AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",
+ apiKey:"AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY",
  authDomain:"sekine-store.firebaseapp.com",
  projectId:"sekine-store",
  storageBucket:"sekine-store.firebasestorage.app",

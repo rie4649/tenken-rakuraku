@@ -9,7 +9,7 @@
   function today(){ var d = new Date(); return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate(); }
   function cached(){ try { return JSON.parse(localStorage.getItem(KEY) || "null"); } catch(e){ return null; } }
   function sekine(){
-    var cfg = { apiKey:"AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY", authDomain:"sekine-store.firebaseapp.com", projectId:"sekine-store",
+    var cfg = { apiKey:"AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY", authDomain:"sekine-store.firebaseapp.com", projectId:"sekine-store",
       storageBucket:"sekine-store.firebasestorage.app", messagingSenderId:"781856496751", appId:"1:781856496751:web:e2e1e5de4cd803415a819a" };
     try { return firebase.app("sekine"); } catch(e){ try { return firebase.initializeApp(cfg, "sekine"); } catch(e2){ return null; } }
   }

@@ -70,7 +70,7 @@ body{margin:0;background:#0a1628;font-family:Arial,"Hiragino Sans",sans-serif;co
 <script src="bihin-rule.js?v=2"></script>
 <script>
 /* 版 12/15-1：装備管理(もと備品管理)は見るだけ。ISO管理(sekine-store)の isoBihin/all を1件だけ読み、この端末で6時間おぼえる */
-const sekineConfig={apiKey:"AIzaSyD99Mx0MnGpLSQjV7830bS7-gdCBSM9DGY",authDomain:"sekine-store.firebaseapp.com",projectId:"sekine-store",storageBucket:"sekine-store.firebasestorage.app",messagingSenderId:"781856496751",appId:"1:781856496751:web:e2e1e5de4cd803415a819a"};
+const sekineConfig={apiKey:"AIzaSyD99Mx0MnGplSQjV7830bS7-gdCBSM9DGY",authDomain:"sekine-store.firebaseapp.com",projectId:"sekine-store",storageBucket:"sekine-store.firebasestorage.app",messagingSenderId:"781856496751",appId:"1:781856496751:web:e2e1e5de4cd803415a819a"};
 let app=null;try{app=firebase.app("sekine");}catch(e){try{app=firebase.initializeApp(sekineConfig,"sekine");}catch(e2){}}
 const esc=t=>String(t??"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
 (function(){var d=new Date();document.getElementById("today").textContent=(d.getMonth()+1)+"月"+d.getDate()+"日（"+"日月火水木金土"[d.getDay()]+"）";})();
