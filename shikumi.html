@@ -5,7 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>点検ラクラクのしくみ</title>
 <style>
-/* 版 12/19-7：開くとパスワードの演出（一度まちがえて、自動で打ち直して開く）。さわると飛ばせる
+/* 版 12/20-1：携帯で見たときは、点検ラクラク MAP（map.html）を表示する
+   版 12/19-7：開くとパスワードの演出（一度まちがえて、自動で打ち直して開く）。さわると飛ばせる
    携帯（横はば700より小さい）は、縦の図＋自動の案内。パソコンは今までの図（ISO管理の tsunagari.js） */
 body{margin:0;background:#050a14;color:#e2e8f0;font-family:"Hiragino Sans","Noto Sans JP",Arial,sans-serif;overflow-x:clip}
 body::before{content:"";position:fixed;inset:0;background-image:linear-gradient(rgba(125,211,252,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(125,211,252,.05) 1px,transparent 1px);background-size:26px 26px;pointer-events:none}
@@ -75,15 +76,9 @@ svg#ln{position:absolute;left:0;top:0;pointer-events:none}
 <div id="flash"></div>
 <div class="w">
 <button class="topHome" onclick="location.href='index.html'">← ホームに戻る</button><button class="topHome again" onclick="location.reload()">パスワードからもう一度</button>
-<div class="hd"><b>点検ラクラクのしくみ</b><small>版 12/19-9</small></div>
+<div class="hd"><b>点検ラクラクのしくみ</b><small>版 12/20-1</small></div>
 <div id="tsgTk"><div class="err">図を読み込んでいます…</div></div>
-<div id="mob"><svg id="ln"></svg><div id="in">
-<div class="sec mono">INPUT　読むもの・選ぶもの</div><div class="cards" id="ci"></div>
-<div class="hub" id="hub"><small class="mono">CORE</small><b>点検ラクラク</b><small style="letter-spacing:.1em;margin-top:4px">QRを読むだけ</small></div>
-<div class="sec mono">OUTPUT　自動でできるもの</div><div class="cards" id="co"></div>
-<div class="cap" id="cap"><div class="k mono" id="ck">AUTO TOUR</div><div class="t" id="ct">　</div><div class="d" id="cdd"></div><div class="o" id="co2"></div>
-<div class="ctl"><button onclick="prev()">◀ 前</button><button id="pp" onclick="toggle()">止める</button><button onclick="next()">次 ▶</button></div></div>
-</div></div>
+<div id="mob"><iframe id="mapf" title="点検ラクラク MAP" style="width:100%;height:640px;border:0;display:block;background:#06080a;border-radius:10px"></iframe></div>
 <button class="back" onclick="location.href='index.html'">← ホームに戻る</button>
 </div>
 <script src="https://rie4649.github.io/iso-kanri/tsunagari.js?v=27"></script>
@@ -105,8 +100,6 @@ const EMP={
  "外注・本日の指令":["ホームを見る（指令は押すと全文）","外注の予定や、事務所からの本日の指令が出る"]
 };
 const $=id=>document.getElementById(id);const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-$("ci").innerHTML=TIN.map((x,i)=>'<div class="cd" id="i'+i+'" onclick="go('+i+')"><b>'+x[0]+'</b><small>'+x[1]+'</small></div>').join("");
-$("co").innerHTML=TOUT.map((x,i)=>'<div class="cd" id="o'+i+'"><b>'+x[0]+'</b><small>'+x[1]+'</small></div>').join("");
 async function gate(){
  const B=$("boot"),log=[["受信機 起動","OK"],["回線 接続","OK"],["地点 確認","SEKINE BASE"],["ゾーン 確認","INPUT "+TIN.length+" / OUTPUT "+TOUT.length],["中枢 照合","待機"]];
  const sc=$("scan");(async()=>{for(let k=0;k<60;k++){sc.style.top=(k%30)/30*100+"%";await sleep(40);}sc.style.display="none";})();
@@ -140,53 +133,17 @@ async function gate(){
  $("msg").textContent="";$("sub").textContent="AUTO INPUT";await gs(300);
  for(let i=1;i<=RR.length;i++){$("pw").textContent=RR.slice(0,i);await gs(60);}
  $("cur").style.display="none";await gs(200);$("msg").style.color="#fff";$("msg").textContent="認　証";$("msg").style.textShadow="0 0 18px #fff";$("sub").textContent="ACCESS GRANTED";
- await gs(800);$("flash").style.transition="none";$("flash").style.opacity=1;$("gate").remove();if(innerWidth>=700){setTimeout(()=>{$("flash").style.transition="opacity .7s";$("flash").style.opacity=0;},80);return;}await gs(80);$("flash").style.transition="opacity .7s";$("flash").style.opacity=0;
- const h=$("hub");h.style.transition="all .55s cubic-bezier(.2,1.6,.4,1)";h.style.opacity=1;h.style.transform="scale(1)";
- // 衝撃波
- const hc=ctr(h);for(let k=0;k<3;k++){const r=document.createElement("div");r.className="shock";$("in").appendChild(r);(async()=>{for(let t=0;t<=22;t++){const z=100+t*26;r.style.width=r.style.height=z+"px";r.style.marginLeft=(-z/2)+"px";r.style.top=(hc[1]-z/2)+"px";r.style.opacity=1-t/22;await sleep(22);}r.remove();})();await gs(140);}
- // カードが外から飛びこむ
- document.querySelectorAll(".cd").forEach((c,i)=>{const fromL=i%2===0;c.style.transition="none";c.style.transform="translateX("+(fromL?-260:260)+"px)";c.style.opacity=0;
-  setTimeout(()=>{c.style.transition="all .45s cubic-bezier(.2,1.3,.4,1)";c.style.opacity=1;c.style.transform="none";},120+i*55);});
- await gs(1500);
- // 全部の線がいっせいに光る（ALL LINK）
- const S=$("ln");S.setAttribute("width",$("in").scrollWidth);S.setAttribute("height",$("in").scrollHeight);S.innerHTML="";const hh=ctr($("hub")),top=[hh[0],hh[1]-85],bot=[hh[0],hh[1]+85];
- const mk=(d)=>{const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);p.setAttribute("fill","none");p.setAttribute("stroke","#7dd3fc");p.setAttribute("stroke-width","1.5");p.style.filter="drop-shadow(0 0 4px #7dd3fc)";S.appendChild(p);const L=p.getTotalLength();p.style.strokeDasharray=L;p.style.strokeDashoffset=L;p.style.transition="stroke-dashoffset .6s";requestAnimationFrame(()=>p.style.strokeDashoffset=0);};
- TIN.forEach((x,i)=>mk(path(ctr($("i"+i)),top)));await gs(350);TOUT.forEach((x,i)=>mk(path(bot,ctr($("o"+i)))));
- $("ck").textContent="ALL LINK";$("ct").textContent="すべて接続しました";$("cdd").textContent=TIN.length+"つのインプットが、点検ラクラクを通って、"+TOUT.length+"つのアウトプットになります。";
- document.querySelectorAll(".cd").forEach(c=>{c.style.boxShadow="0 0 12px rgba(125,211,252,.5)";c.style.borderColor="#7dd3fc";});
- $("hub").classList.add("pulse");await gs(1800);$("hub").classList.remove("pulse");
- document.querySelectorAll(".cd").forEach(c=>{c.style.boxShadow="";c.style.borderColor="";});
- run();
+ await gs(800);$("flash").style.transition="none";$("flash").style.opacity=1;$("gate").remove();setTimeout(()=>{$("flash").style.transition="opacity .7s";$("flash").style.opacity=0;},80);startMob();return;
 }
-/* 線：カード → まん中 → カード。光の粒が流れる */
-function ctr(el){const r=el.getBoundingClientRect(),p=$("in").getBoundingClientRect();return [r.left-p.left+r.width/2,r.top-p.top+r.height/2,r];}
-function path(a,b){const [x1,y1]=a,[x2,y2]=b,my=(y1+y2)/2;return "M"+x1+" "+y1+" C"+x1+" "+my+","+x2+" "+my+","+x2+" "+y2;}
-let IDX=0,PLAY=true,TOK=0;
-async function show(i){
- const tok=++TOK,x=TIN[i],S=$("ln"),H=$("hub"),hc=ctr(H);S.setAttribute("width",$("in").scrollWidth);S.setAttribute("height",$("in").scrollHeight);S.innerHTML="";
- document.querySelectorAll(".cd").forEach(c=>{c.classList.remove("on");c.classList.add("dim");});
- const ic=$("i"+i);ic.classList.remove("dim");ic.classList.add("on");ic.scrollIntoView({block:"nearest",behavior:"smooth"});
- $("ck").textContent="INPUT "+String(i+1).padStart(2,"0")+" / "+TIN.length;$("ct").textContent=x[0];const em=EMP[x[0]];$("cdd").innerHTML=em?'<div class="r me"><span>あなたがすること</span>'+em[0]+'</div><div class="r"><span>自動でしてくれること</span>'+em[1]+'</div>':(x[4]||x[1]);$("co2").textContent="";
- const add=(d,cls)=>{const p=document.createElementNS("http://www.w3.org/2000/svg","path");p.setAttribute("d",d);p.setAttribute("fill","none");p.setAttribute("stroke","#fcd34d");p.setAttribute("stroke-width","2.5");p.style.filter="drop-shadow(0 0 6px #fcd34d)";const L=p.getTotalLength?0:0;S.appendChild(p);const len=p.getTotalLength();p.style.strokeDasharray=len;p.style.strokeDashoffset=len;p.style.transition="stroke-dashoffset .7s ease-out";requestAnimationFrame(()=>p.style.strokeDashoffset=0);return p;};
- const top=[hc[0],hc[1]-85],bot=[hc[0],hc[1]+85];
- add(path(ctr(ic),top));await sleep(750);if(tok!==TOK)return;
- H.classList.add("pulse");await sleep(400);H.classList.remove("pulse");if(tok!==TOK)return;
- for(const o of x[2]){const oc=$("o"+o);oc.classList.remove("dim");add(path(bot,ctr(oc)));await sleep(250);oc.classList.add("on");}
- if(tok!==TOK)return;
- $("co2").innerHTML='<div class="r to"><span>届くところ</span>'+x[2].map(o=>TOUT[o][0]).join("・")+'</div>';
- const last=$("o"+x[2][x[2].length-1]);last.scrollIntoView({block:"nearest",behavior:"smooth"});
-}
-async function run(){while(true){if(PLAY){await show(IDX);await sleep(5200);if(PLAY)IDX=(IDX+1)%TIN.length;}else await sleep(300);}}
-function go(i){IDX=i;PLAY=false;$("pp").textContent="自動で回す";show(i);}
-function next(){go((IDX+1)%TIN.length);}function prev(){go((IDX-1+TIN.length)%TIN.length);}
-function toggle(){PLAY=!PLAY;$("pp").textContent=PLAY?"止める":"自動で回す";}
-
 /* 演出はさわると飛ばせる */
 let SKIP=false;
 document.getElementById("gate").addEventListener("click",()=>{ if(SKIP) return; SKIP=true; const g=document.getElementById("gate"); if(g) g.remove();
   $("flash").style.opacity=0; startMob(); });
 const gs=ms=>sleep(ms).then(()=>{ if(SKIP) throw 0; });
-function startMob(){ if(innerWidth<700){ const h=$("hub"); h.style.opacity=1; h.style.transform="none"; document.querySelectorAll(".cd").forEach(c=>{c.style.opacity=1;c.style.transform="none";}); run(); } }
+let MAPON=false;
+function startMob(){ if(innerWidth<700&&!MAPON){ MAPON=true; $("mapf").src="map.html?v=1"; } }
+addEventListener("message",e=>{ if(e.data&&e.data.tkMapH){ $("mapf").style.height=Math.ceil(e.data.tkMapH)+"px"; } });
+addEventListener("resize",()=>{ if(innerWidth<700) startMob(); });
 gate().catch(e=>{ if(e!==0) console.error("gate",e); });
 
 </script>

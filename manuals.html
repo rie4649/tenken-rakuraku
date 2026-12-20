@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>環境手順書</title>
-<!-- 版 12/19-1：資料室（SEKINE ARCHIVE）
+<!-- 版 12/20-1：画面から「見た記録が残る」という文を消した（記録のしくみはそのまま）
+     版 12/19-1：資料室（SEKINE ARCHIVE）
      ・開くと演出 → 冊数が数えあがる。「こんなときは？」で関係する手順書だけにしぼる（押すとスキャンの演出）
      ・今日の1冊（日ごとに入れかわる）。改定日が60日以内のものに金の「改定」のはんこ
      ・手順書を押す → 表紙が出て文字がそろう演出 → 名前を押して「PDFを開く」
@@ -81,7 +82,7 @@ body{margin:0;background:#05070b;color:#e5e5e5;font-family:-apple-system,BlinkMa
 <div id="gate"><div class="k mono">SEKINE ARCHIVE</div><div class="big">資料室</div><div class="bar"><i id="gb"></i></div><div id="log" class="mono"></div><div id="ok" class="mono">ACCESS GRANTED</div></div>
 <div class="in">
   <button class="th" onclick="location.href='index.html'">← ホームに戻る</button>
-  <div class="hd"><b>環境手順書<span class="v">版 12/19-1</span></b><small class="mono">ARCHIVE</small></div>
+  <div class="hd"><b>環境手順書<span class="v">版 12/20-1</span></b><small class="mono">ARCHIVE</small></div>
   <div class="cnt"><div class="n mono" id="nAll">0</div><div class="t">冊の手順書が入っています<br><span id="myc"></span></div></div>
   <div class="lb mono"><span>こんなときは？</span><a id="clr" onclick="F=null;draw()" style="display:none">しぼりこみをやめる</a></div>
   <div class="tiles" id="tiles"></div>
@@ -188,7 +189,7 @@ async function openF(id){
   const files=(m.attachments||[]).filter(a=>a.fileId||a.url), S=staffList();
   $("card").innerHTML=(isRev(m)?'<span class="stp ag">改定</span>':'')+'<div class="k mono">FILE No.'+esc(String(m.no).padStart(2,"0"))+'</div><div class="nm"></div>'+
     '<div class="m">'+esc(m.version||"")+(m.revDate?'　改定日 '+esc(m.revDate):'')+'<br>'+(WHO?(SEEN.has(keyOf(m))?esc(WHO)+'さんは前に見たことがあります':esc(WHO)+'さんが見るのは はじめて'):'')+'</div>'+
-    (files.length?'<div class="who">だれが見ますか？（記録はISO管理に残ります）</div><div class="chs" id="wch"></div>'+files.map((a,i)=>'<button class="pdf" id="pb'+i+'" disabled onclick="openPdf('+i+')">PDFを開く'+(files.length>1?'<small>'+esc(a.name||"")+'</small>':'')+'</button>').join(""):'<div class="nopdf">PDFがまだ入っていません（事務所でISO管理から入れます）</div>')+
+    (files.length?'<div class="who">だれが見ますか？</div><div class="chs" id="wch"></div>'+files.map((a,i)=>'<button class="pdf" id="pb'+i+'" disabled onclick="openPdf('+i+')">PDFを開く'+(files.length>1?'<small>'+esc(a.name||"")+'</small>':'')+'</button>').join(""):'<div class="nopdf">PDFがまだ入っていません（事務所でISO管理から入れます）</div>')+
     '<button class="x" onclick="closeF()">とじる</button><div id="dec"><div class="t mono" id="dt">DECRYPTING ...</div><div class="bar" style="margin:10px auto"><i id="db"></i></div></div>';
   if(files.length){ const W=$("wch"); W.innerHTML=S.length?S.map(s=>'<button type="button" class="'+(s===WHO?'on':'')+'">'+esc(s)+'</button>').join(""):'<span style="color:#737373;font-size:12.5px">名前の一覧がまだありません。ホームを一度開いてから、もう一度押してください。</span>';
     W.querySelectorAll("button").forEach((b,i)=>b.onclick=async()=>{ WHO=S[i]; localStorage.setItem("tkGoName",WHO); W.querySelectorAll("button").forEach(x=>x.className=""); b.className="on"; pdfOk(); await loadMine(); draw(); }); }
@@ -205,7 +206,7 @@ function openPdf(i){
   const before=SEEN.size, k=keyOf(m);
   PENDING={ name:m.name||"", before:before, after:SEEN.has(k)?before:before+1 };
   SEEN.add(k);
-  record(m).catch(()=>toast("見た記録を残せませんでした（通信を確かめてください）"));
+  record(m).catch(()=>console.warn("manualReads"));
   if(a.url){ window.open(a.url,"_blank","noopener"); }
   else{ const w=window.open("","_blank");
     fsdb.collection("envManualFiles").doc(a.fileId).get().then(function(d){
