@@ -28,7 +28,7 @@ select,textarea{width:100%;font-size:22px;padding:14px;border-radius:12px;border
 </style>
 </head>
 <body>
-<header><h1>🚛 日常点検表<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/19-6</span></h1></header>
+<header><h1>🚛 日常点検表<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/21-1</span></h1></header>
 <button class="backBtn" onclick="location.href='index.html'">← ホームに戻る</button>
 <div class="box">
 <div id="loadedNote" class="loadedNote">📋 すでに保存されている内容を表示しています。修正したら下の「保存する」を押してください。</div>
@@ -429,8 +429,10 @@ function loadWeekNote(){
  const season=function(){   // 関根レーダーに出す知らせがない日は、今までの季節の安全のひとこと(関根レーダーから入れたものは出さない)
   return fs.collection("isoSettings").doc("weekNote").get().then(function(d){
    if(!d.exists)return; const doc=d.data()||{}, pins={};
-   Object.keys(doc.pins||{}).forEach(function(w){const p=doc.pins[w];if(p&&!/^r_/.test(p.src||""))pins[w]=p;});
-   const x=wnPick({pins:pins,items:doc.items},wnWeek()); if(!x)return;
+   /* 版 12/21-1：作業員の札には「法律の変わったところ」（国の法令）は出さない。作業員に関係のある安全・環境のひとことだけ */
+   const law=function(o){return /法律|法令/.test(String((o&&o.cat)||""));};
+   Object.keys(doc.pins||{}).forEach(function(w){const p=doc.pins[w];if(p&&!/^r_/.test(p.src||"")&&!law(p))pins[w]=p;});
+   const x=wnPick({pins:pins,items:(doc.items||[]).filter(function(o){return !law(o);})},wnWeek()); if(!x)return;
    keep({id:x.id||"",cat:x.cat||"",text:x.text,link:x.link||"",from:(x.cat?String(x.cat).replace(/（.*$/,""):"")||"今週のひとこと",icon:/環境/.test(x.cat||"")?"🌱":"🦺",tm:(new Date().getMonth()+1)+"/"+new Date().getDate()});
   });
  };
