@@ -30,6 +30,13 @@ html,body{margin:0;background:#02050a;font-family:"Hiragino Kaku Gothic ProN","B
 .rw{border:1px solid #0f2340;background:#050d1a;border-radius:12px;padding:10px 11px;display:grid;grid-template-columns:58px minmax(0,1fr) auto;gap:10px;align-items:center;margin-bottom:8px}
 .rw.u3{border-color:#ef4444;box-shadow:0 0 12px rgba(239,68,68,.35)}.rw.u2{border-color:#f59e0b}.rw.u1{border-color:#ca8a04}
 .rw.done{opacity:.45}
+.frm{display:flex;align-items:center;gap:6px;font-size:12px;color:#94a3b8;margin-bottom:3px}.frm b{color:#e2e8f0}
+.frm .fav{width:20px;height:20px;border-radius:50%;background:#0c4a6e;color:#7dd3fc;font-size:11px;font-weight:900;display:inline-flex;align-items:center;justify-content:center}
+.frm i{font-style:normal;margin-left:auto;background:#7dd3fc;color:#04131f;border-radius:999px;padding:0 8px;font-size:11px;font-weight:900}
+.rw.nw{border-color:#7dd3fc;animation:nwIn 1.4s ease}.rw.nws{border-color:#7dd3fc}
+@keyframes nwIn{0%{opacity:0;transform:translateY(-10px);box-shadow:0 0 18px rgba(125,211,252,.6)}50%{opacity:1;transform:none}}
+#nwBan{position:fixed;left:50%;top:-120px;transform:translateX(-50%);width:min(92vw,460px);box-sizing:border-box;background:#0b1220;border:1px solid #7dd3fc;border-radius:14px;padding:10px 12px;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.35),0 0 16px rgba(125,211,252,.35);transition:top .5s cubic-bezier(.2,1.3,.4,1);z-index:9999;font-size:14px;font-weight:700}
+#nwBan.on{top:12px}#nwBan small{display:block;color:#7dd3fc;font-size:11px;font-weight:400;margin-bottom:2px}
 .dt{text-align:center;border-right:1px solid #12304f;padding-right:8px}.dt b{display:block;font-size:19px;color:#e0f2fe;line-height:1.15}.dt small{font-size:11px;color:#64748b}
 .ug{display:inline-block;font-size:11.5px;font-weight:900;border-radius:5px;padding:1px 6px;margin-right:6px;vertical-align:2px}
 .ug.u3{background:#7f1d1d;color:#fecaca}.ug.u2{background:#7c2d12;color:#fed7aa}.ug.u1{background:#713f12;color:#fef08a}
@@ -101,7 +108,7 @@ body{position:relative}
   <div class="ok2"><button onclick="closeSheet()">やめる</button><button class="g" id="gob" onclick="go()">行きます</button></div></div>
 <div id="tro"><div id="tblk" style="position:absolute;inset:0;background:#040404;opacity:0"></div><div id="tgrid" style="position:absolute;inset:0;opacity:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:26px 26px"></div><div id="tline" style="position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent);box-shadow:0 0 14px #fff;opacity:0"></div><div id="ttx" style="position:absolute;left:0;right:0;top:46%;text-align:center;font-family:monospace;font-size:14px;letter-spacing:.4em;color:#e5e5e5;opacity:0"></div><div id="tring" style="position:absolute;border:2px solid #fff;border-radius:16px;opacity:0"></div></div>
 <iframe id="aif" title="演出"></iframe><div id="skip">さわると飛ばせます</div>
-<div id="toast"></div>
+<div id="toast"></div><div id="nwBan"></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <!-- 版 12/20-1：見えないログインの部品は、Firestoreの部品のあとに読む（前だと動かない） -->
@@ -150,6 +157,12 @@ function radarDots(n){ const R=$("rad2"); R.querySelectorAll(".bp").forEach(x=>x
     b.style.left=(46+Math.sin(a)*r)+"px"; b.style.top=(46-Math.cos(a)*r)+"px"; b.dataset.a=A[i]; R.appendChild(b); BL.push(b); } }
 (function loop(t){ const sw=(t%3000)/3000*360; BL.forEach(b=>{const d=(sw-(+b.dataset.a)+360)%360; b.style.opacity=d<12?1:Math.max(.2,1-d/200); b.style.transform="scale("+(d<12?1.5:1)+")";}); requestAnimationFrame(loop); })(0);
 setInterval(()=>{const d=new Date(); $("scan").textContent="SCANNING　"+pad(d.getHours())+":"+pad(d.getMinutes())+":"+pad(d.getSeconds());},1000);
+/* 版 12/21-1：電話受付からの通知の形。前に開いたあとに入った依頼は「新着」（読みこみは増やさない） */
+let LAST_SEEN=null, DREW=false; try{ LAST_SEEN=+localStorage.getItem("tkDwSeen")||null; }catch(e){}
+function crMs(r){ const c=r.createdAt; return c&&c.toMillis?c.toMillis():(c&&c.seconds?c.seconds*1000:0); }
+function isNew(r){ return !!(LAST_SEEN && !isDone(r) && crMs(r)>LAST_SEEN); }
+function newBanner(){ const n=ROWS.filter(visible).filter(isNew).length; try{ localStorage.setItem("tkDwSeen",String(Date.now())); }catch(e){}
+  if(!n) return; const b=$("nwBan"); if(!b) return; b.innerHTML="<small>電話受付から</small>新しい依頼が "+n+" 件 届いています"; setTimeout(()=>b.classList.add("on"),300); setTimeout(()=>b.classList.remove("on"),4300); }
 /* 未回収の数：0,1,2,3…と1つずつ数えあがる */
 let shownN=null;
 function countUp(n){ const info=$("info"); if(!n){ info.className="bg ok"; info.textContent="未回収の引き取りはありません"; shownN=0; return; }
@@ -160,16 +173,16 @@ function draw(){
   const L=ROWS.filter(visible).sort((a,b)=>(isDone(a)-isDone(b))||((URG[b.urgency]||0)-(URG[a.urgency]||0))||String(b.requestDate||"").localeCompare(String(a.requestDate||"")));
   const n=L.filter(r=>!isDone(r)).length; countUp(n); radarDots(n);
   if(!L.length){ $("list").innerHTML='<div class="empty">引き取りの依頼はありません</div>'; return; }
-  $("list").innerHTML=L.map(r=>{ const u=URG[r.urgency]||0, cl=claimed(r);
+  $("list").innerHTML=L.map(r=>{ const u=URG[r.urgency]||0, cl=claimed(r), nw=isNew(r);
     const m=String(r.requestDate||"").match(/(\d{4})-(\d{1,2})-(\d{1,2})/), dd=m?new Date(+m[1],m[2]-1,+m[3]):null;
     const naiyo=[itemsText(r.items),r.contentsFree].filter(Boolean).join("・")||"引き取り";
     const ad=r.clientAddress?'<a class="ad" href="https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(r.clientAddress)+'" target="_blank" rel="noopener">'+esc(r.clientAddress)+'</a>':'';
     const st=cl?'<span class="gol">'+esc(r.goBy)+' が行きます　'+esc(r.goHM||"")+(r.goWhen&&r.goWhen!=="今から"?"（"+esc(r.goWhen)+"）":"")+'</span>'
       :(r.pickupResult==="missed"?'<div class="pk ms">行けなかった</div>':r.pickupDate?'<div class="pk">回収 '+md(r.pickupDate)+(r.ampm?" "+esc(r.ampm):"")+'</div>':'<div class="pk no">まだだれも行っていない</div>');
     const bt=cl?'<button class="ccl" onclick="cancelGo(\''+r.id+'\')">とりけす</button>':'<button class="kg" onclick="openSheet(\''+r.id+'\')">行きます</button>';
-    return '<div class="rw'+(cl?" go":(u?" u"+u:""))+'"><div class="dt"><b>'+(dd?(dd.getMonth()+1)+"/"+dd.getDate():esc(r.requestDate||""))+'</b><small>'+(dd?WD[dd.getDay()]:"")+'</small></div>'+
-      '<div><div class="cn">'+(u&&!cl?'<span class="ug u'+u+'">'+esc(r.urgency)+'</span>':'')+esc(r.client)+(r.clientDept?"<span>"+esc(r.clientDept)+"</span>":"")+'</div>'+ad+
-      '<div class="ct">'+esc(naiyo)+(r.staff?'<span>受付 '+esc(r.staff)+'</span>':'')+'</div>'+st+'</div>'+bt+'</div>'; }).join("");
+    return '<div class="rw'+(cl?" go":(u?" u"+u:""))+(nw?(DREW?" nws":" nw"):"")+'"><div class="dt"><b>'+(dd?(dd.getMonth()+1)+"/"+dd.getDate():esc(r.requestDate||""))+'</b><small>'+(dd?WD[dd.getDay()]:"")+'</small></div>'+
+      '<div>'+(r.staff&&r.staff!=="未選択"?'<div class="frm"><span class="fav">'+esc(String(r.staff).charAt(0))+'</span>電話受付 <b>'+esc(r.staff)+'</b> から'+(nw?'<i>新着</i>':'')+'</div>':(nw?'<div class="frm"><i>新着</i></div>':''))+'<div class="cn">'+(u&&!cl?'<span class="ug u'+u+'">'+esc(r.urgency)+'</span>':'')+esc(r.client)+(r.clientDept?"<span>"+esc(r.clientDept)+"</span>":"")+'</div>'+ad+
+      '<div class="ct">'+esc(naiyo)+''+'</div>'+st+'</div>'+bt+'</div>'; }).join("");
 }
 /* ---- 行きます：名前といつを選ぶ ---- */
 let CUR=null, WHO="", WHEN="今から";
@@ -241,7 +254,7 @@ async function cancelGo(id){
     const d=new Date(); d.setMonth(d.getMonth()-1);
     const s=await col.where("requestDate",">=",ymd(d)).get();   // 開いたときの1回だけ
     ROWS=s.docs.map(x=>Object.assign({id:x.id},x.data()));
-    draw();
+    draw(); DREW=true; newBanner();
   }catch(e){ $("info").textContent=""; $("list").innerHTML='<div class="empty">読み込めませんでした。通信を確かめて、開き直してください。</div>'; }
 })();
 </script>
