@@ -651,14 +651,8 @@ function rotBuild(){
  if(homeReports!=null&&homeReports>0)L.push({t:"不具合報告　未対応",n:homeReports,u:"件",c:"o",s:homeOld?"7日以上たった "+homeOld+"件":"",go:"report-list.html?v=2"});
  try{ const m=(window.TKC&&TKC.cached&&TKC.cached())||{}, sh=m.shaken||{}; let best=null;
   Object.keys(sh).forEach(function(v){const d=rotDays(sh[v]); if(d>=0&&d<=60&&(!best||d<best.d))best={v:v,d:d,ds:sh[v]};});
-  /* 版 12/21-1：車検の予約（ISO管理のカレンダー）。車検中の車と、いちばん近い予約を出す。予約のある車は「車検が近い」を出さない */
-  const nk=function(v){return String(v||"").replace(/[\s　・()（）]/g,"").toLowerCase();};
-  const SY=ROT.shaken||[], td=rotYmd(new Date()), booked=SY.map(function(e){return nk(e.v);});
-  SY.filter(function(e){return e.a<=td&&e.b>=td;}).forEach(function(e){L.push({t:"車検中",x:e.v,c:"y",fl:[null,rotMd(e.b)+"にもどる"],s2:e.p,go:"board.html"});});
-  const nx=SY.filter(function(e){return e.a>td;})[0];
-  if(nx)L.push({t:"車検の予定",x:nx.v,c:"bl",fl:[rotMd(nx.a)+" 入庫",rotMd(nx.b)+" もどる"],s2:nx.p,go:"board.html"});
-  best=null; Object.keys(sh).forEach(function(v){const d=rotDays(sh[v]); if(booked.indexOf(nk(v))<0&&d>=0&&d<=60&&(!best||d<best.d))best={v:v,d:d,ds:sh[v]};});
-  if(best)L.push({t:"車検が近い",x:best.v,c:"y",s:rotMd(best.ds)+"　あと"+best.d+"日　予約まだ",go:"board.html"});
+  /* 版 12/21-3：車検は流れる札に出さない（今日の点検の上の帯に出す） */
+  shkTicker();
  }catch(e){}
  if(ROT.pick&&ROT.pick.n>0)L.push({t:"引き取りの依頼",n:ROT.pick.n,u:"件",pre:"未回収 ",c:"o",s:ROT.pick.u?"大至急・至急 "+ROT.pick.u+"件":"",go:"denwa.html"});
  if(ROT.gai)L.push({t:"外注の予定",x:ROT.gai.name,c:"bl",s:rotMd(ROT.gai.date)+(rotDays(ROT.gai.date)===0?"　きょう":"　あと"+rotDays(ROT.gai.date)+"日"),go:"https://rie4649.github.io/gaichu-schedule/"});
@@ -668,6 +662,19 @@ function rotBuild(){
  const dots=document.getElementById("rDots"); if(dots)dots.innerHTML=L.length>1?L.map(function(_,i){return "<i"+(i===ROT.i?" class='on'":"")+"></i>";}).join(""):"";
  if(ROT.i<0&&L.length){ROT.i=0;rotShow(true);clearInterval(ROT.t);ROT.t=setInterval(rotNext,4000);}
  else if(!L.length){const b=document.getElementById("rsBox"); if(b&&homeReports!=null)b.innerHTML="<small>不具合報告　未対応</small><b>0<span>件</span></b>";}
+}
+/* 版 12/21-3：今日の点検のすぐ上に、車検の予定を流す帯（車検中＋2週間以内の予約）。予定がなければ出さない */
+function shkTicker(){
+ const el=document.getElementById("shkTk"); if(!el)return;
+ const SY=ROT.shaken||[], td=rotYmd(new Date()), lim=new Date(); lim.setDate(lim.getDate()+14); const ls=rotYmd(lim);
+ const now=SY.filter(function(e){return e.a<=td&&e.b>=td;}), nx=SY.filter(function(e){return e.a>td&&e.a<=ls;});
+ if(!now.length&&!nx.length){el.style.display="none";return;}
+ const p=function(x){return x?"　<i style='font-style:normal;color:#64748b;font-weight:600'>"+rotEsc(x)+"</i>":"";};
+ const h=now.map(function(e){return "<span><b style='color:#92400e'>車検中</b>　"+rotEsc(e.v)+"　<b style='color:#15803d'>"+rotEsc(rotMd(e.b))+"にもどる</b>"+p(e.p)+"</span>";}).concat(
+  nx.map(function(e){return "<span><b style='color:#92400e'>車検の予定</b>　"+rotEsc(e.v)+"　<b style='color:#b45309'>"+rotEsc(rotMd(e.a))+" 入庫</b> → <b style='color:#15803d'>"+rotEsc(rotMd(e.b))+" もどる</b>"+p(e.p)+"</span>";})).join("");
+ const run=el.querySelector(".shkIn"); if(run.innerHTML===h&&el.style.display==="flex")return;
+ run.innerHTML=h; el.style.display="flex";
+ const sec=Math.max(12,Math.round(run.scrollWidth/45)); run.style.animationDuration=sec+"s";
 }
 function rotShow(first){
  const L=ROT.list, x=L[ROT.i]; if(!x)return;

@@ -50,6 +50,12 @@ header{background:#0f2a4a!important}
 .hrot .rs b.nm{font-size:20px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;display:block;max-width:100%}
 .hrot .rs b.tx{font-size:19px;white-space:normal;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .hrot .rs b.o{color:#c2410c}.hrot .rs b.y{color:#b45309}.hrot .rs b.bl{color:#1d4ed8}
+#shkTk{margin-top:10px;border-radius:10px;overflow:hidden;align-items:stretch;background:#fff;border:1.5px solid #fcd34d}
+#shkTk .shkLb{flex:none;display:flex;align-items:center;padding:0 10px;font-size:12px;font-weight:900;letter-spacing:.1em;background:#fef3c7;color:#92400e}
+#shkTk .shkRun{flex:1;overflow:hidden;position:relative;height:38px}
+#shkTk .shkIn{position:absolute;white-space:nowrap;top:50%;transform:translateY(-50%);animation:shkMv 16s linear infinite;font-size:15px;font-weight:800;color:#0f172a}
+#shkTk .shkIn span{margin-right:40px}
+@keyframes shkMv{from{left:100%}to{left:0;transform:translate(-100%,-50%)}}
 .hrot .rs em{display:block;font-style:normal;font-size:12px;color:#64748b;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rdots{display:flex;justify-content:center;gap:4px;margin-top:6px}.hnow .rdots i,.rdots i{display:block;width:5px;height:5px;padding:0;margin:0;border:none;border-radius:50%;background:#cbd5e1;font-style:normal}.hnow .rdots i.on,.rdots i.on{background:#1d4ed8}
 .hmtk{animation:hmtk .12s ease-out}
@@ -134,7 +140,7 @@ header{background:#0f2a4a!important}
 
 <header style="position:relative;">
 <!-- 版 12/15-1：電話依頼はタイトルの横から、ホームのタイル(黄色)にうつした -->
-<h1>点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/21-2</span></h1>
+<h1>点検ラクラク<span style="font-size:11px;font-weight:normal;opacity:.6;margin-left:8px;">版 12/21-3</span></h1>
 <p>2026年7月 点検表</p>
 </header>
 <main>
@@ -148,6 +154,8 @@ header{background:#0f2a4a!important}
 <!-- 版 12/16-1：ホーム（見本「決まった形」）。上にいまのようす、今日の点検は文字だけ、いつも使う6つに説明、事務所確認用は小さい箱 -->
 <div class="hwrap">
 <div class="hnow" id="homeNow"><div class="hgo" onclick="showTodayWho()" role="button" tabindex="0"><small>本日の点検 <span id="hnDate" style="display:inline;font-size:inherit;color:#1565c0;"></span></small><p class="hamp"><span>午前 <b id="hnAm">―</b></span><span>午後 <b id="hnPm">―</b></span></p><em id="hnDone">日常点検 ―</em></div><button class="hbd" onclick="location.href='board.html'"><small>出発ボード</small><b id="hnLeft">―</b><i>見る ›</i></button><div class="hgo hrot" id="hRot" onclick="hRotGo()" role="button" tabindex="0"><div class="rs" id="rsBox"><small>不具合報告　未対応</small><b id="hnBad">―</b></div><div class="rdots" id="rDots"></div></div></div>
+<!-- 版 12/21-3：車検の予定（ISO管理のカレンダー）を流す帯。予定がないときは出ない -->
+<div id="shkTk" style="display:none"><div class="shkLb">車検</div><div class="shkRun"><div class="shkIn"></div></div></div>
 <button class="hmain" onclick="showScreen('today')">今日の点検</button>
 <div class="hg" style="margin-top:14px">
 <button class="ht tel" style="--c:#d97706" onclick="location.href='denwa.html'"><span class="tt"><svg class="hic" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span>電話依頼</span></span><p>本日の電話依頼内容<br>対応できる人は確認してください</p></button>
@@ -213,7 +221,7 @@ header{background:#0f2a4a!important}
 <script src="https://www.gstatic.com/firebasejs/12.15.0/firebase-firestore-compat.js"></script>
 <script src="https://rie4649.github.io/sekine-store/sekine-auth.js?v=1"></script>
 <script src="tk-common.js?v=2"></script>
-<script src="script.js?v=217"></script>
+<script src="script.js?v=218"></script>
 
 <script>
 /* ===== アプリとして追加(PWAインストール) ===== */
