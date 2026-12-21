@@ -663,10 +663,10 @@ function rotBuild(){
  if(ROT.i<0&&L.length){ROT.i=0;rotShow(true);clearInterval(ROT.t);ROT.t=setInterval(rotNext,4000);}
  else if(!L.length){const b=document.getElementById("rsBox"); if(b&&homeReports!=null)b.innerHTML="<small>不具合報告　未対応</small><b>0<span>件</span></b>";}
 }
-/* 版 12/21-3：今日の点検のすぐ上に、車検の予定を流す帯（車検中＋2週間以内の予約）。予定がなければ出さない */
+/* 版 12/21-3：今日の点検のすぐ上に、車検の予定を流す帯（車検中＋1か月以内の予約）。予定がなければ出さない */
 function shkTicker(){
  const el=document.getElementById("shkTk"); if(!el)return;
- const SY=ROT.shaken||[], td=rotYmd(new Date()), lim=new Date(); lim.setDate(lim.getDate()+14); const ls=rotYmd(lim);
+ const SY=ROT.shaken||[], td=rotYmd(new Date()), lim=new Date(); lim.setMonth(lim.getMonth()+1); const ls=rotYmd(lim);   /* 版 12/21-4：1か月先までの予約を出す */
  const now=SY.filter(function(e){return e.a<=td&&e.b>=td;}), nx=SY.filter(function(e){return e.a>td&&e.a<=ls;});
  if(!now.length&&!nx.length){el.style.display="none";return;}
  const p=function(x){return x?"　<i style='font-style:normal;color:#64748b;font-weight:600'>"+rotEsc(x)+"</i>":"";};
