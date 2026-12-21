@@ -651,7 +651,14 @@ function rotBuild(){
  if(homeReports!=null&&homeReports>0)L.push({t:"不具合報告　未対応",n:homeReports,u:"件",c:"o",s:homeOld?"7日以上たった "+homeOld+"件":"",go:"report-list.html?v=2"});
  try{ const m=(window.TKC&&TKC.cached&&TKC.cached())||{}, sh=m.shaken||{}; let best=null;
   Object.keys(sh).forEach(function(v){const d=rotDays(sh[v]); if(d>=0&&d<=60&&(!best||d<best.d))best={v:v,d:d,ds:sh[v]};});
-  if(best)L.push({t:"車検が近い",x:best.v,c:"y",s:rotMd(best.ds)+"　あと"+best.d+"日",go:"board.html"});
+  /* 版 12/21-1：車検の予約（ISO管理のカレンダー）。車検中の車と、いちばん近い予約を出す。予約のある車は「車検が近い」を出さない */
+  const nk=function(v){return String(v||"").replace(/[\s　・()（）]/g,"").toLowerCase();};
+  const SY=ROT.shaken||[], td=rotYmd(new Date()), booked=SY.map(function(e){return nk(e.v);});
+  SY.filter(function(e){return e.a<=td&&e.b>=td;}).forEach(function(e){L.push({t:"車検中",x:e.v,c:"y",fl:[null,rotMd(e.b)+"にもどる"],s2:e.p,go:"board.html"});});
+  const nx=SY.filter(function(e){return e.a>td;})[0];
+  if(nx)L.push({t:"車検の予定",x:nx.v,c:"bl",fl:[rotMd(nx.a)+" 入庫",rotMd(nx.b)+" もどる"],s2:nx.p,go:"board.html"});
+  best=null; Object.keys(sh).forEach(function(v){const d=rotDays(sh[v]); if(booked.indexOf(nk(v))<0&&d>=0&&d<=60&&(!best||d<best.d))best={v:v,d:d,ds:sh[v]};});
+  if(best)L.push({t:"車検が近い",x:best.v,c:"y",s:rotMd(best.ds)+"　あと"+best.d+"日　予約まだ",go:"board.html"});
  }catch(e){}
  if(ROT.pick&&ROT.pick.n>0)L.push({t:"引き取りの依頼",n:ROT.pick.n,u:"件",pre:"未回収 ",c:"o",s:ROT.pick.u?"大至急・至急 "+ROT.pick.u+"件":"",go:"denwa.html"});
  if(ROT.gai)L.push({t:"外注の予定",x:ROT.gai.name,c:"bl",s:rotMd(ROT.gai.date)+(rotDays(ROT.gai.date)===0?"　きょう":"　あと"+rotDays(ROT.gai.date)+"日"),go:"https://rie4649.github.io/gaichu-schedule/"});
@@ -667,7 +674,7 @@ function rotShow(first){
  const box=document.getElementById("rsBox"); if(!box)return;
  const put=function(){
   box.className="rs"; void box.offsetWidth;
-  box.innerHTML="<small>"+rotEsc(x.t)+"</small>"+(x.n!=null?"<b class='"+x.c+"'>"+(x.pre?"<span style='font-size:15px'>"+rotEsc(x.pre)+"</span>":"")+"<span id='rsN' style='font-size:inherit;color:inherit'>0</span><span>"+x.u+"</span></b>":"<b class='"+x.c+(x.tx?" tx":" nm")+"'>"+rotEsc(x.x)+"</b>")+(x.s?"<em>"+rotEsc(x.s)+"</em>":"");
+  box.innerHTML="<small>"+rotEsc(x.t)+"</small>"+(x.n!=null?"<b class='"+x.c+"'>"+(x.pre?"<span style='font-size:15px'>"+rotEsc(x.pre)+"</span>":"")+"<span id='rsN' style='font-size:inherit;color:inherit'>0</span><span>"+x.u+"</span></b>":"<b class='"+x.c+(x.tx?" tx":" nm")+"'>"+rotEsc(x.x)+"</b>")+(x.fl?"<em>"+(x.fl[0]?"<span style='color:#b45309;font-weight:800'>"+rotEsc(x.fl[0])+"</span> → ":"")+"<span style='color:#15803d;font-weight:800'>"+rotEsc(x.fl[1])+"</span>"+(x.s2?"　"+rotEsc(x.s2):"")+"</em>":(x.s?"<em>"+rotEsc(x.s)+"</em>":""));
   ROT.shown=x;   /* 版 12/19-9：いま画面に出ている札を覚える(押したらその画面へ) */
   document.querySelectorAll("#rDots i").forEach(function(d,i){d.className=i===ROT.i?"on":"";});
   if(x.n!=null){ const el=document.getElementById("rsN"); let v=0; const n=x.n, gap=Math.max(30,Math.min(150,1300/n)), st=Math.max(1,Math.round(n/(1300/gap)));
@@ -709,6 +716,16 @@ function rotLoad(){
    let x=null; s.forEach(function(c){const v=c.val()||{}; if(v.date&&v.date>=today)x={name:v.contractor||"外注",date:v.date};});
    ROT.gai=rotCache(gk,0,x); rotBuild();}).catch(function(){});
  }catch(e){} }
+ // 版 12/21-1：車検の予約（ISO管理のカレンダーの「車検」）。1日1回だけ読む
+ const sk="tkRotShaken_"+today, sy=rotCache(sk,86400000);
+ if(sy!==undefined){ROT.shaken=sy;rotBuild();}
+ else if(fs){ const f=new Date(), lim=new Date(); f.setDate(f.getDate()-14); lim.setDate(lim.getDate()+45);
+  fs.collection("isoEvents").where("date",">=",rotYmd(f)).where("date","<=",rotYmd(lim)).get().then(function(snap){
+   const a=[]; snap.forEach(function(d){const x=d.data()||{}; if(!x.date||!/車検/.test((x.title||"")+" "+(x.mark||"")))return;
+    const b=x.endDate&&x.endDate>x.date?x.endDate:x.date; if(b<today)return;
+    a.push({v:x.vehicle||String(x.title||"").replace(/車検/g,"").trim()||"車両",a:x.date,b:b,p:x.place||""});});
+   a.sort(function(p,q){return p.a.localeCompare(q.a);});
+   ROT.shaken=rotCache(sk,0,a); rotBuild();}).catch(function(){}); }
  // 関根レーダー：日常点検と同じ札のおぼえ(その日)を使う。要警戒の日だけ出す
  try{ const c=JSON.parse(localStorage.getItem("rdNote_tenken_"+new Date().getFullYear()+"_"+(new Date().getMonth()+1)+"_"+new Date().getDate())||"null"); if(c){ROT.radar=c;rotBuild();} }catch(e){}
 }
