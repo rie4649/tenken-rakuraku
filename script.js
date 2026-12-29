@@ -711,7 +711,7 @@ function rotLoad(){
  // 版 12/19-10：本日の指令（電話依頼で書く）。この端末で1時間に1回まで読む。社内掲示板は使わなくなった
  try{ TKC.order().then(function(o){ ROT.board=(o&&o.text)?o.text:""; ROT.boardBy=(o&&o.by)||""; rotBuild(); }); }catch(e){}
  // 誕生日（マスタ管理の従業員。おぼえた名簿から。読み込み0回）
- try{ const bd=TKC.birthdaysToday(), el=document.getElementById("bdayLine"); if(el&&bd.length){ el.innerHTML="今日は <b>"+bd.map(rotEsc).join("さん・")+"さん</b> のお誕生日です<br>おめでとうございます"; el.style.display="block"; } }catch(e){}
+ try{ const bd=TKC.birthdaysToday(), el=document.getElementById("bdayLine"); if(el&&bd.length){ el.innerHTML="🎂 今日は <b>"+bd.map(rotEsc).join("さん・")+"さん</b> のお誕生日です";   /* 版 12/29-1：札の形に合わせて1行に */ el.style.display="block"; } }catch(e){}
  // 外注スケジュール：きょうから先でいちばん近い1件（1日おぼえる）
  const gk="tkRotGai_"+today, ga=rotCache(gk,86400000);
  if(ga!==undefined){ROT.gai=ga;rotBuild();}
