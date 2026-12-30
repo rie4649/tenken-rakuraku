@@ -82,7 +82,7 @@ body{margin:0;background:#05070b;color:#e5e5e5;font-family:-apple-system,BlinkMa
 <div id="gate"><div class="k mono">SEKINE ARCHIVE</div><div class="big">資料室</div><div class="bar"><i id="gb"></i></div><div id="log" class="mono"></div><div id="ok" class="mono">ACCESS GRANTED</div></div>
 <div class="in">
   <button class="th" onclick="location.href='index.html'">← ホームに戻る</button>
-  <div class="hd"><b>環境手順書<span class="v">版 12/20-1</span></b><small class="mono">ARCHIVE</small></div>
+  <div class="hd"><b>環境手順書<span class="v">版 12/30-1</span></b><small class="mono">ARCHIVE</small></div>
   <div class="cnt"><div class="n mono" id="nAll">0</div><div class="t">冊の手順書が入っています<br><span id="myc"></span></div></div>
   <div class="lb mono"><span>こんなときは？</span><a id="clr" onclick="F=null;draw()" style="display:none">しぼりこみをやめる</a></div>
   <div class="tiles" id="tiles"></div>
@@ -235,7 +235,7 @@ async function done(){
 /* ---- 読み込み：手順書の一覧1回＋自分の記録1件 ---- */
 (async function(){
   const P=(async()=>{ const [snap]=await Promise.all([fsdb.collection("envManuals").get(), loadMine()]);
-    M=snap.docs.map(d=>Object.assign({id:d.id},d.data()));
+    M=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(m=>!m.abolished);   /* 版 12/30-1：廃止した手順書は出さない */
     M.sort((a,b)=>(((a.category==="emergency")?1000:0)+num(a.no))-(((b.category==="emergency")?1000:0)+num(b.no)));
     today(); draw(); })();
   P.catch(()=>{ $("list").innerHTML='<div class="empty">読み込みに失敗しました。電波の良い場所でもう一度お試しください</div>'; $("today").innerHTML=''; });
